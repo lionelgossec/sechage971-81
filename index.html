@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2f2924"><meta name="description" content="Suivi des salaisons, séchages, recettes et pertes de poids."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Charcut' Tracker V6.5</title>
+<title>Charcut' Tracker V6.8</title>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f4f1ec;color:#27231f}
 header{background:#2f2924;color:white;padding:22px 18px}h1{margin:0 0 5px;font-size:26px}header p{margin:0;opacity:.8}
@@ -16,7 +16,19 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th,td{t
 .badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#eee7e0;font-size:12px}.big{font-size:28px;font-weight:800}.muted{color:#766e67}.danger{color:#a13b30}.ok{color:#26704a}.hidden{display:none}
 canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{display:flex;gap:8px;margin:0 0 14px;overflow:auto}.tabs button{white-space:nowrap;width:auto;padding:9px 14px}.tabs button.active{background:#2f2924}
 .recipe{border:1px solid #e5ddd5;border-radius:12px;padding:12px;margin:8px 0}.recipe h4{margin:0 0 6px}.notice{background:#f8f3e8;border-left:4px solid #9a7047;padding:10px;border-radius:6px;font-size:13px}.notify{background:#eee7e0;border-left:4px solid #6b4f3a;padding:10px;border-radius:6px;font-size:13px}.notify.ok{border-left-color:#26704a}.notify.warn{border-left-color:#9a7047}
-@media(max-width:700px){.row{grid-template-columns:1fr}.grid{grid-template-columns:1fr!important}table{font-size:12px}}
+
+/* V6.8 — tableau de bord responsive et rappels hiérarchisés */
+.dashboard-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.piece-card{background:#fff;border:1px solid #e7dfd7;border-radius:16px;padding:15px;box-shadow:0 2px 8px #0000000a;min-width:0;display:flex;flex-direction:column;gap:10px}
+.piece-card.priority{border:2px solid #c66a22;box-shadow:0 3px 12px #c66a221c}
+.piece-card.overdue{border:2px solid #b83b35;box-shadow:0 3px 12px #b83b3518}
+.piece-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.piece-title{font-size:17px;font-weight:800;overflow-wrap:anywhere}.piece-meta{display:flex;flex-wrap:wrap;gap:5px}
+.stage-pill{font-size:12px;border-radius:999px;padding:4px 8px;background:#eee7e0;white-space:nowrap}.stage-pill.salting{background:#f4e9d3;color:#80501a}.stage-pill.drying{background:#e1eee7;color:#245b43}.stage-pill.done{background:#e8e8e8;color:#555}
+.reminder-banner{padding:10px 12px;border-radius:10px;font-weight:750;font-size:13px;line-height:1.4}.reminder-banner.today{background:#fff0c2;color:#713b00;border:1px solid #f0d27b}.reminder-banner.late{background:#fce4e4;color:#861515;border:1px solid #edb6b6}.reminder-banner.upcoming{background:#f1eee9;color:#62564c}.reminder-banner.target{background:#e2f2e7;color:#205b37;border:1px solid #b4ddc1}
+.metrics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mini-metric{background:#f8f5f1;border-radius:10px;padding:9px;min-width:0}.mini-metric span{display:block;color:#766e67;font-size:12px}.mini-metric strong{display:block;font-size:18px;overflow-wrap:anywhere}.progress-track{height:7px;border-radius:10px;background:#e9e2db;overflow:hidden}.progress-fill{height:100%;background:#2f6f58;border-radius:10px}.card-action{margin-top:auto}.reminder-list{display:grid;gap:8px}.reminder-item{padding:12px;border-radius:11px;border:1px solid #e7dfd7;background:#faf8f5;line-height:1.45}.reminder-item.today{background:#fff0c2;border-color:#f0d27b;color:#713b00}.reminder-item.late{background:#fce4e4;border-color:#edb6b6;color:#861515}.reminder-item.target{background:#e2f2e7;border-color:#b4ddc1;color:#205b37}.reminder-item.upcoming{background:#f7f4ef}.reminder-item small{color:inherit;opacity:.85}.dashboard-toolbar{display:flex;gap:12px;align-items:end}.dashboard-toolbar>div{flex:1;min-width:0}
+@media(max-width:900px){.dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:10px}.card{padding:13px;border-radius:13px}header{padding:18px 14px}h1{font-size:22px}.tabs{gap:6px}.tabs button{padding:9px 11px;font-size:13px}.dashboard-cards{grid-template-columns:1fr;gap:10px}.dashboard-toolbar{display:grid;grid-template-columns:1fr;gap:0}.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric .big{font-size:21px}.actions{flex-direction:column}.actions button{width:100%}table{display:block;overflow-x:auto;white-space:nowrap;font-size:12px}canvas{height:210px}}
+
 
 .toast{
   position:fixed;
@@ -37,10 +49,11 @@ canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{di
   text-align:center;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.stage-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0}.metric{background:#f8f5f1;border-radius:12px;padding:12px}.metric .big{font-size:24px}.edit-panel{border:1px solid #d8d0c8;border-radius:12px;padding:14px;margin:12px 0;background:#fcfaf8}.target-legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.target-chip{font-size:12px;border:1px solid #ddd3c9;border-radius:16px;padding:4px 8px;background:#faf8f5}
 </style>
 </head>
 <body><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<header><h1>🥩 Charcut' Tracker <span class="badge">V6.6</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
+<header><h1>🥩 Charcut' Tracker <span class="badge">V6.8</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
 <main>
 <div class="tabs">
 <button id="tabDash" class="active" onclick="showTab('dash')">📊 Tableau de bord</button>
@@ -278,7 +291,7 @@ function renderReminders(){
   }
   const box=$('reminders');
   if(!box)return;
-  box.innerHTML=items.length?items.slice(0,12).map(r=>`<div style="padding:8px 0;border-bottom:1px solid #eee">${r.html}</div>`).join(''):'<span class="muted">Aucune échéance enregistrée.</span>';
+  box.className='reminder-list';box.innerHTML=items.length?items.slice(0,12).map(r=>{const state=r.type==='target'?'target':(r.late>0?'late':(r.date===today()?'today':'upcoming'));const label=state==='late'?'EN RETARD':state==='today'?'AUJOURD’HUI':state==='target'?'OBJECTIF ATTEINT':'À VENIR';return `<div class="reminder-item ${state}"><div style="font-size:11px;font-weight:850;letter-spacing:.04em;margin-bottom:4px">${label}</div>${r.html}</div>`}).join(''):'<span class="muted">Aucune échéance enregistrée.</span>';
 }
 function showTab(tab){
   ['dash','pieces','new','recipes','safety','detail'].forEach(x=>{
@@ -363,106 +376,92 @@ function render(){
   if(!pieces.length){$('dashboard').innerHTML='<span class="muted">Aucune pièce enregistrée.</span>';return}
   if(!visible.length){$('dashboard').innerHTML='<span class="muted">Aucune pièce ne correspond au filtre.</span>';return}
 
-  $('dashboard').innerHTML='<table><tr><th>Pièce</th><th>Initial</th><th>P0 séchage</th><th>Actuel</th><th>% séchage</th><th>Étape</th><th>Prochain rappel</th><th></th></tr>'+
-    visible.map(p=>{
-      let w=p.weighings.at(-1).weight;
-      let p0=p.dryingStarted?p.dryingStartWeight:null;
-      let loss=p.dryingStarted?pct(p,w):null;
-      let stage=p.completed?'✅ Terminée':p.dryingStarted?'🌬️ Séchage':'🧂 Salaison';
-      let next=p.completed?'—':(p.dryingStarted?p.nextWeighingDate:p.deadline);
-      let reminderLabel=p.completed?'':(p.dryingStarted?'Pesée':'Fin salaison');
-      return `<tr><td><b>${esc(p.name)}</b><br><span class="badge">${esc(p.type)}</span></td>
-      <td>${p.weight} g</td><td>${p0?p0+' g':'—'}</td><td>${w} g</td><td>${loss===null?'—':loss.toFixed(1)+' %'}</td>
-      <td>${stage}</td><td>${next?formatDate(next):'—'}<br><small>${reminderLabel}</small></td>
-      <td><button onclick="openPiece(${p.id})">Ouvrir</button></td></tr>`;
-    }).join('')+'</table>';
+  const urgency=p=>{if(p.completed)return 9;if(p.dryingStarted){const loss=p.dryingStartWeight?pct(p,p.weighings.at(-1)?.weight||p.dryingStartWeight):0;if(p.dryTarget&&loss>=p.dryTarget)return 0;const late=p.nextWeighingDate?daysBetween(p.nextWeighingDate,today()):-999;return late>0?1:late===0?2:4;}const late=p.deadline?daysBetween(p.deadline,today()):-999;return late>0?1:late===0?2:4;};
+  visible.sort((a,b)=>urgency(a)-urgency(b)||String(a.name).localeCompare(String(b.name),'fr'));
+  $('dashboard').innerHTML='<div class="dashboard-cards">'+visible.map(p=>{
+      const w=Number(p.weighings.at(-1)?.weight||p.weight||0);
+      const p0=p.dryingStarted?Number(p.dryingStartWeight||0):null;
+      const loss=p.dryingStarted&&p0?pct(p,w):null;
+      const stage=p.completed?'Terminée':p.dryingStarted?'Séchage':'Salaison';
+      const next=p.completed?null:(p.dryingStarted?p.nextWeighingDate:p.deadline);
+      const late=next?daysBetween(next,today()):null;
+      const reached=!!(p.dryingStarted&&p.dryTarget&&loss>=p.dryTarget);
+      const state=p.completed?'':reached?'target':(late>0?'late':late===0?'today':'upcoming');
+      const reminder=p.completed?'Pièce terminée':reached?'🎯 Objectif de perte atteint':!next?'Prochaine échéance à définir':late>0?`EN RETARD · ${late} j` :late===0?(p.dryingStarted?'PESÉE AUJOURD’HUI':'SORTIE DE SALAISON AUJOURD’HUI'):(p.dryingStarted?'Prochaine pesée':'Fin de salaison')+' · '+formatDate(next);
+      const progress=loss!==null&&p.dryTarget?Math.max(0,Math.min(100,loss/p.dryTarget*100)):null;
+      return `<article class="piece-card ${state==='today'?'priority':''} ${state==='late'?'overdue':''}">
+        <div class="piece-head"><div><div class="piece-title">${esc(p.name)}</div><div class="piece-meta"><span class="badge">${esc(p.type)}</span><span class="stage-pill ${p.completed?'done':p.dryingStarted?'drying':'salting'}">${p.completed?'✅':p.dryingStarted?'🌬️':'🧂'} ${stage}</span></div></div></div>
+        ${!p.completed?`<div class="reminder-banner ${state}">${reminder}</div>`:`<div class="reminder-banner upcoming">Pièce archivée</div>`}
+        <div class="metrics-grid"><div class="mini-metric"><span>Poids initial</span><strong>${Number(p.weight||0)} g</strong></div><div class="mini-metric"><span>P0 séchage</span><strong>${p0?p0+' g':'—'}</strong></div><div class="mini-metric"><span>Poids actuel</span><strong>${w} g</strong></div><div class="mini-metric"><span>Perte depuis P0</span><strong>${loss===null?'—':loss.toFixed(1)+' %'}</strong></div></div>
+        ${p.dryingStarted&&p.dryTarget?`<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px"><span>Objectif ${p.dryTarget}%</span><b>${Math.round(progress)} % de l'objectif</b></div><div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div><div class="muted" style="font-size:12px;margin-top:5px">Poids cible : ${(p0*(1-p.dryTarget/100)).toFixed(1)} g</div></div>`:''}
+        <button class="card-action" onclick="openPiece(${p.id})">${p.completed?'Consulter la fiche':'Ouvrir la fiche'}</button>
+      </article>`;
+    }).join('')+'</div>';
 }
 function openPiece(id){
   const p=pieces.find(x=>x.id===id);if(!p)return;normalizePiece(p);
-  let w=p.weighings.at(-1).weight;
-  let loss=p.dryingStarted?pct(p,w):null;
-  let targetW=p.dryingStartWeight&&p.dryTarget?p.dryingStartWeight*(1-p.dryTarget/100):null;
-  let sorted=[...p.weighings].sort((a,b)=>a.date.localeCompare(b.date));
-  let recipe=recipes.find(r=>String(r.id)===String(p.recipeId));
+  const w=Number(p.weighings.at(-1)?.weight||p.weight||0);
+  const loss=p.dryingStarted?pct(p,w):null;
+  const targetW=p.dryingStartWeight&&p.dryTarget!==null&&p.dryTarget!==undefined?p.dryingStartWeight*(1-p.dryTarget/100):null;
+  const sorted=[...p.weighings].sort((a,b)=>a.date.localeCompare(b.date));
+  const recipe=recipes.find(r=>String(r.id)===String(p.recipeId));
+  const stage=p.completed?'done':p.dryingStarted?'drying':'salting';
+  const targetReached=!!(p.dryingStarted&&p.dryTarget&&loss>=p.dryTarget);
+  const recipeOptions=`<option value="">— assaisonnement libre —</option>${recipes.map(r=>`<option value="${r.id}" ${String(r.id)===String(p.recipeId)?'selected':''}>${esc(r.name)}</option>`).join('')}`;
   $('detail').innerHTML=`<div class="card">
-  <div class="actions">
-    <button class="secondary" onclick="showTab('dash')">← Retour au tableau de bord</button>
-    <button class="secondary" onclick="showTab('pieces')">🥩 Toutes les pièces</button>
-  </div>
-  <h2>${esc(p.name)} <span class="badge">${esc(p.type)}</span> ${p.completed?'<span class="badge">✅ Terminée</span>':''}</h2>
-  <div class="grid"><div><div class="big">${p.weight} g</div><div class="muted">poids initial</div></div>
-  <div><div class="big">${p.dryingStartWeight?p.dryingStartWeight+' g':'—'}</div><div class="muted">P0 — début du séchage</div></div>
-  <div><div class="big">${w} g</div><div class="muted">poids actuel</div></div>
-  <div><div class="big">${loss===null?'—':loss.toFixed(1)+' %'}</div><div class="muted">% séchage depuis P0</div></div></div>
-  <p><b>🧂 Salaison :</b> ${esc(p.method)}<br><b>Début :</b> ${formatDate(p.date)}<br>
-  <b>Épaisseur :</b> ${p.saltThickness?p.saltThickness+' cm':'—'}<br>
-  <b>Durée prévue :</b> ${p.duration?p.duration+' jours':'—'}<br><b>Sortie prévue :</b> ${p.deadline?formatDate(p.deadline):'—'}<br>
-  <b>Rappel actuel :</b> ${p.completed?'—':p.dryingStarted?(p.nextWeighingDate?'⚖️ Prochaine pesée le '+formatDate(p.nextWeighingDate):'⚖️ Pesée à programmer'):(p.deadline?'🧂 Fin de salaison le '+formatDate(p.deadline):'—')}<br>
-  <b>Recette / assaisonnement :</b> ${esc(recipe?.name||'Libre')}</p>
-  ${p.saltProtocol?`<div class="notice"><b>📝 Protocole retenu</b><br>${esc(p.saltProtocol).replace(/\n/g,'<br>')}</div>`:''}
-  <div class="card" style="margin-top:12px">
-    <h3>✏️ Modifier la fiche</h3>
+  <div class="actions"><button class="secondary" onclick="showTab('dash')">← Tableau de bord</button><button class="secondary" onclick="showTab('pieces')">Toutes les pièces</button></div>
+  <h2>${esc(p.name)} <span class="badge">${esc(p.type)}</span> <span class="badge">${stage==='salting'?'🧂 Salaison':stage==='drying'?'🌬️ Séchage':'✅ Terminée'}</span></h2>
+  ${stage==='salting'?`
+    <div class="notice"><b>🧂 Salaison en cours</b><br>Priorité : suivre l'échéance, puis enregistrer le poids réel au moment de la sortie.</div>
+    <div class="stage-summary"><div class="metric"><div class="big">${p.weight} g</div><div class="muted">Poids initial</div></div><div class="metric"><div class="big">${p.duration?p.duration+' j':'—'}</div><div class="muted">Durée prévue</div></div><div class="metric"><div class="big">${p.deadline?formatDate(p.deadline):'—'}</div><div class="muted">Sortie prévue</div></div></div>
+    <p><b>Début :</b> ${formatDate(p.date)}<br><b>Méthode :</b> ${esc(p.method||'—')}<br><b>Épaisseur :</b> ${p.saltThickness?esc(p.saltThickness)+' cm':'—'}<br><b>Protocole :</b> ${esc(p.saltProtocol||'—')}<br><b>Recette :</b> ${esc(recipe?.name||'Libre')}<br><b>Assaisonnement :</b> ${esc(p.season||'À renseigner')}</p>
+    ${p.saltProtocol?`<div class="notice"><b>Protocole retenu</b><br>${esc(p.saltProtocol).replace(/\n/g,'<br>')}</div>`:''}
+    <div class="card"><h3>🌿 Préparer la sortie de salaison</h3><p class="muted">Tu pourras encore modifier la recette ou l'assaisonnement ensuite avec « Modifier la fiche ».</p><label>Recette</label><select id="exitRecipe">${recipeOptions}</select><label>Assaisonnement / finition</label><textarea id="exitSeason" rows="3" placeholder="Épices, herbes, alcool, finition…">${esc(p.season||'')}</textarea><label>Date de sortie de salaison</label><input id="exitDate" type="date" value="${p.dryingStartDate||today()}"><label>Poids réel à la sortie (g)</label><input id="exitWeight" type="number" min="1" step="0.1" value="${w||''}"><button onclick="startDrying(${p.id})">🌬️ Sortir de salaison et démarrer le séchage</button></div>
+  `:`
+    <div class="stage-summary"><div class="metric"><div class="big">${p.weight} g</div><div class="muted">Poids initial</div></div><div class="metric"><div class="big">${p.dryingStartWeight||'—'} g</div><div class="muted">P0 — début séchage</div></div><div class="metric"><div class="big">${w} g</div><div class="muted">Poids actuel</div></div><div class="metric"><div class="big">${loss.toFixed(1)} %</div><div class="muted">Perte depuis P0</div></div></div>
+    <div class="notice"><b>${stage==='done'?'✅ Pièce terminée':targetReached?'🎯 Objectif de perte atteint':'🌬️ Séchage en cours'}</b><br>Début du séchage : ${formatDate(p.dryingStartDate)} · Objectif : ${p.dryTarget??'À définir'} % · Poids cible : ${targetW!==null?targetW.toFixed(1)+' g':'—'}${targetW!==null&&w>targetW?'<br>Poids restant jusqu’à la cible : '+Math.max(0,w-targetW).toFixed(1)+' g':''}<br>${stage==='done'?'Pièce archivée.':p.nextWeighingDate?'Prochaine pesée : '+formatDate(p.nextWeighingDate):'Prochaine pesée à programmer.'}</div>
+    ${stage==='drying'?`<h3>⚖️ Action du moment</h3><div class="row"><div><label>Date de pesée</label><input id="wd" type="date" value="${today()}"></div><div><label>Poids actuel (g)</label><input id="ww" type="number" min="1" step="0.1" placeholder="Poids mesuré"></div></div><button onclick="weigh(${p.id})">💾 Enregistrer une pesée</button>`:''}
+    <h3>📈 Évolution du séchage</h3><p class="muted">Les repères de perte et le poids cible sont calculés à partir de P0 (${p.dryingStartWeight||'—'} g).</p><canvas id="chart" width="900" height="300"></canvas><div id="chartLegend" class="target-legend"></div>
+    <h3>Historique des pesées</h3><table><tr><th>Date</th><th>Poids</th><th>Perte depuis P0</th></tr>${sorted.slice().reverse().map(x=>`<tr><td>${formatDate(x.date)}</td><td>${x.weight} g</td><td>${p.dryingStartWeight?pct(p,x.weight).toFixed(1)+' %':'—'}</td></tr>`).join('')}</table>
+    ${stage==='drying'&&targetReached?`<button onclick="completePiece(${p.id})">✅ Terminer la pièce</button>`:''}
+    ${stage==='done'?`<button class="secondary" onclick="reopenPiece(${p.id})">↩️ Réouvrir la pièce</button>`:''}
+    <h3>📸 Photo finale</h3>${p.finalPhoto?`<img src="${p.finalPhoto}" alt="Photo finale de ${esc(p.name)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#f4f1ec;display:block"><div class="actions"><button class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Remplacer</button><button class="secondary" onclick="removeFinalPhoto(${p.id})">🗑️ Supprimer</button></div>`:`<button class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Prendre / ajouter une photo finale</button>`}
+    <input id="finalPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="saveFinalPhoto(event,${p.id})">
+  `}
+  <hr style="border:0;border-top:1px solid #eee;margin:20px 0"><h3>📋 Détails de la pièce</h3><p><b>Recette :</b> ${esc(recipe?.name||'Libre')}<br><b>Assaisonnement :</b> ${esc(p.season||'—')}<br><b>Notes :</b> ${esc(p.notes||'—')}<br><b>Méthode de salaison :</b> ${esc(p.method||'—')}<br><b>Épaisseur :</b> ${p.saltThickness?esc(p.saltThickness)+' cm':'—'}<br><b>Protocole :</b> ${esc(p.saltProtocol||'—')}<br><b>Début :</b> ${formatDate(p.date)}<br><b>Fin salaison prévue :</b> ${formatDate(p.deadline)}</p>
+  <button onclick="showEditForm(${p.id})">✏️ Modifier la fiche</button>
+  <div id="editPanel" class="edit-panel hidden"><h3>Modifier la fiche</h3><p class="muted">Ces champs modifient les informations de la pièce. L'historique des pesées, P0 et la photo sont conservés.</p>
     <div class="row"><div><label>Nom de la pièce</label><input id="editName" value="${esc(p.name)}"></div><div><label>Type</label><input id="editType" value="${esc(p.type)}"></div></div>
-    <div class="row"><div><label>Poids initial (g)</label><input id="editInitialWeight" type="number" min="1" value="${p.weight||''}"></div><div><label>Date de départ</label><input id="editStartDate" type="date" value="${p.date||''}"></div></div>
+    <div class="row"><div><label>Poids initial (g)</label><input id="editInitialWeight" type="number" min="1" step="0.1" value="${p.weight||''}"></div><div><label>Date de départ</label><input id="editStartDate" type="date" value="${p.date||''}"></div></div>
     <div class="row"><div><label>Méthode de salaison</label><input id="editMethod" value="${esc(p.method||'')}"></div><div><label>Épaisseur max (cm)</label><input id="editSaltThickness" type="number" min="0" step="0.1" value="${p.saltThickness||''}"></div></div>
+    <label>Durée prévue de salaison (jours)</label><input id="editDuration" type="number" min="0" value="${p.duration||''}"><label>Date prévue de sortie</label><input id="editDeadline" type="date" value="${p.deadline||''}">
     <label>Protocole / résultat retenu</label><textarea id="editSaltProtocol" rows="3">${esc(p.saltProtocol||'')}</textarea>
-    <div class="row"><div><label>Objectif de séchage (%)</label><input id="editDryTarget" type="number" min="0" max="99" step=".1" value="${p.dryTarget||''}"></div><div><label>Notes</label><textarea id="editNotes" rows="2">${esc(p.notes||'')}</textarea></div></div>
-    <label>Recette / assaisonnement</label><select id="editRecipe">${'<option value="">— assaisonnement libre —</option>'}${recipes.map(r=>`<option value="${r.id}" ${String(r.id)===String(p.recipeId)?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
-    <label>Assaisonnement / finition</label><textarea id="editSeason" rows="3" placeholder="Épices, herbes, alcool, finition…">${esc(p.season||'')}</textarea>
-    <button class="secondary" onclick="updatePieceDetails(${p.id})">💾 Enregistrer la fiche</button>
+    <div class="row"><div><label>Objectif de perte au séchage (%)</label><input id="editDryTarget" type="number" min="1" max="90" step="1" value="${p.dryTarget||''}"></div><div><label>Intervalle entre pesées (jours)</label><input id="editWeighInterval" type="number" min="1" value="${p.weighIntervalDays||7}"></div></div>
+    ${p.dryingStarted?`<label>Prochaine pesée prévue</label><input id="editNextWeigh" type="date" value="${p.nextWeighingDate||''}">`:''}
+    <label>Recette</label><select id="editRecipe">${recipeOptions}</select><label>Assaisonnement / finition</label><textarea id="editSeason" rows="3">${esc(p.season||'')}</textarea><label>Notes</label><textarea id="editNotes" rows="3">${esc(p.notes||'')}</textarea>
+    <div class="actions"><button onclick="updatePieceDetails(${p.id})">💾 Enregistrer les modifications</button><button class="secondary" onclick="openPiece(${p.id})">Annuler</button></div>
   </div>
-  ${!p.dryingStarted&&!p.completed?`<div class="notice"><b>🧂 Salaison en cours</b><br>La pesée n'est pas proposée à cette étape. Au moment de sortir la pièce, tu saisiras son poids réel pour démarrer le séchage.</div>`:''}
-  <div class="notice"><b>🌬️ Séchage</b><br>P0 — début du séchage : ${p.dryingStartWeight?p.dryingStartWeight+' g':'pas encore défini'}${p.dryingStartDate?' le '+formatDate(p.dryingStartDate):''}<br>
-  Objectif : ${p.dryTarget?p.dryTarget+' % de perte':'à définir'}<br>
-  Poids cible : ${targetW?targetW.toFixed(0)+' g':'—'}${targetW&&loss>=p.dryTarget?' — 🎯 Objectif atteint':''}</div>
-  <div class="row"><div><label>Modifier la durée de salaison (jours)</label><input id="editDuration" type="number" min="1" value="${p.duration||''}"></div>
-  <div><label>Modifier la deadline de salaison</label><input id="editDeadline" type="date" value="${p.deadline||''}"></div></div>
-  ${p.dryingStarted&&!p.completed?`<div class="row"><div><label>Intervalle de pesée (jours)</label><input id="editWeighInterval" type="number" min="1" value="${p.weighIntervalDays}"></div>
-  <div><label>Prochaine pesée</label><input id="editNextWeigh" type="date" value="${p.nextWeighingDate||''}"></div></div>`:''}
-  <button class="secondary" onclick="updatePieceSettings(${p.id})">Mettre à jour les échéances</button>
-  ${p.completed
-    ?'<button class="secondary" onclick="reopenPiece('+p.id+')">↩️ Réouvrir la pièce</button>'
-    :!p.dryingStarted
-      ?`<div class="card" style="margin-top:12px">
-          <h3>🌿 Assaisonnement — à la sortie de salaison</h3>
-          <label>Recette</label><select id="exitRecipe">${'<option value="">— assaisonnement libre —</option>'}${recipes.map(r=>`<option value="${r.id}" ${String(r.id)===String(p.recipeId)?'selected':''}>${esc(r.name)}</option>`).join('')}</select>
-          <label>Assaisonnement / finition</label><textarea id="exitSeason" rows="3" placeholder="Épices, herbes, alcool, finition…">${esc(p.season)}</textarea>
-          <label>Date de sortie de salaison</label><input id="exitDate" type="date" value="${p.dryingStartDate||today()}">
-          <button onclick="startDrying(${p.id})">🌬️ Sortir de salaison, enregistrer le poids et démarrer le séchage</button>
-        </div>`
-      :'<button class="secondary" onclick="markDryingDone('+p.id+')">🔄 Refaire la référence de séchage avec la dernière pesée</button>'}
-  ${!p.completed&&targetW&&loss>=p.dryTarget?`<button onclick="completePiece(${p.id})">✅ Marquer la pièce comme terminée</button>`:''}
-  ${!p.completed&&p.dryingStarted?`<h3>Nouvelle pesée</h3><p class="notify">⚖️ Prochaine pesée : <b>${p.nextWeighingDate?formatDate(p.nextWeighingDate):'—'}</b>.</p>
-  <div class="row"><div><label>Date</label><input id="wd" type="date" value="${today()}"></div><div><label>Poids (g)</label><input id="ww" type="number" min="1"></div></div>
-  <button onclick="weigh(${p.id})">💾 Enregistrer la pesée</button>`:''}
-  <h3>Courbe de poids</h3><canvas id="chart" width="900" height="240"></canvas>
-  <h3>Historique</h3><table><tr><th>Date</th><th>Poids</th><th>Perte séchage</th></tr>
-  ${sorted.slice().reverse().map(x=>`<tr><td>${formatDate(x.date)}</td><td>${x.weight} g</td><td>${p.dryingStarted?pct(p,x.weight).toFixed(1)+' %':'—'}</td></tr>`).join('')}</table>
-  <h3>📸 Photo finale</h3>
-  <p class="muted">Facultative. La photo est redimensionnée et conservée uniquement dans les données locales de cette pièce.</p>
-  ${p.finalPhoto?`<img src="${p.finalPhoto}" alt="Photo finale de ${esc(p.name)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#f4f1ec;display:block">
-  <div class="actions"><button class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Remplacer la photo</button><button class="secondary" onclick="removeFinalPhoto(${p.id})">🗑️ Supprimer la photo</button></div>`:
-  `<button class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Prendre / ajouter une photo finale</button>`}
-  <input id="finalPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="saveFinalPhoto(event,${p.id})">
-  <h3>Assaisonnement</h3><p>${esc(p.season)||'—'}</p><p class="muted">${esc(p.notes)||''}</p>
-  <button class="secondary" onclick="deletePiece(${p.id})">🗑️ Supprimer la pièce</button>
-  </div>`;
+  <button class="secondary" onclick="deletePiece(${p.id})">🗑️ Supprimer la pièce</button></div>`;
   showTab('detail');
-  drawChart(p);
+  if(p.dryingStarted)drawChart(p);
+}
+function showEditForm(id){const panel=$('editPanel');if(!panel)return;panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'});}
+function drawChart(p){
+  const c=$('chart');if(!c)return;const ctx=c.getContext('2d'),W=c.width,H=c.height,padL=55,padR=85,padT=20,padB=42;
+  ctx.clearRect(0,0,W,H);let a=[...p.weighings].sort((x,y)=>x.date.localeCompare(y.date));
+  const p0=Number(p.dryingStartWeight)||0;const goal=Number(p.dryTarget)||30;
+  const startIndex=a.findIndex(x=>x.date===p.dryingStartDate&&Number(x.weight)===p0);if(startIndex>=0)a=a.slice(startIndex);
+  const lower=Math.max(5,Math.floor((goal-15)/5)*5),upper=Math.min(85,Math.floor((goal+5)/5)*5);const targets=[];for(let t=lower;t<=upper;t+=5)targets.push(t);if(!targets.includes(goal))targets.push(goal);targets.sort((x,y)=>x-y);
+  const targetWeights=targets.map(t=>p0*(1-t/100));const values=a.map(x=>Number(x.weight)).concat(targetWeights).filter(Number.isFinite);if(!values.length){ctx.fillText('Aucune donnée de poids.',padL,100);return;}
+  let min=Math.min(...values),max=Math.max(...values);if(min===max){min-=5;max+=5;}const range=max-min;min-=range*.08;max+=range*.08;
+  const xAt=i=>a.length<2?(padL+W-padR)/2:padL+i*(W-padL-padR)/(a.length-1);const yAt=v=>H-padB-(v-min)/(max-min)*(H-padT-padB);
+  ctx.font='12px system-ui';ctx.strokeStyle='#e8e0d8';ctx.fillStyle='#766e67';
+  for(let i=0;i<=4;i++){const val=min+(max-min)*i/4,y=yAt(val);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillText(Math.round(val)+' g',4,y+4);}
+  targets.forEach(t=>{const tw=p0*(1-t/100),y=yAt(tw);ctx.beginPath();ctx.setLineDash([5,4]);ctx.strokeStyle=t===goal?'#9b4b2e':'#c8b9aa';ctx.lineWidth=t===goal?3:1;ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=t===goal?'#9b4b2e':'#766e67';ctx.fillText(`${t}%`,W-padR+8,y+4);});
+  if(a.length){ctx.beginPath();ctx.strokeStyle='#2f6f58';ctx.lineWidth=3;a.forEach((pt,i)=>{const x=xAt(i),y=yAt(Number(pt.weight));i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();a.forEach((pt,i)=>{ctx.beginPath();ctx.fillStyle='#2f6f58';ctx.arc(xAt(i),yAt(Number(pt.weight)),4,0,Math.PI*2);ctx.fill();});ctx.fillStyle='#766e67';ctx.font='11px system-ui';ctx.fillText(formatDate(a[0].date),padL,H-12);const last=formatDate(a.at(-1).date);ctx.fillText(last,Math.max(padL,W-padR-70),H-12);}
+  const legend=$('chartLegend');if(legend)legend.innerHTML=`<span class="target-chip">🟢 Poids mesurés</span>${targets.map(t=>`<span class="target-chip" style="${t===goal?'border-color:#9b4b2e;font-weight:700':''}">${t===goal?'🎯 Objectif ':'Cible '}${t}% : ${(p0*(1-t/100)).toFixed(1)} g</span>`).join('')}`;
 }
 
-function drawChart(p){
-  const c=$('chart'),ctx=c.getContext('2d'),W=c.width,H=c.height,pad=45;
-  ctx.clearRect(0,0,W,H);
-  let a=[...p.weighings].sort((x,y)=>x.date.localeCompare(y.date));
-  if(a.length<2){ctx.font='16px system-ui';ctx.fillText('Ajoute au moins une deuxième pesée pour afficher la courbe.',pad,100);return}
-  let vals=a.map(x=>x.weight),min=Math.min(...vals),max=Math.max(...vals);if(min===max){min-=1;max+=1}
-  ctx.beginPath();
-  a.forEach((x,i)=>{let xx=pad+i*(W-2*pad)/(a.length-1),yy=H-pad-(x.weight-min)/(max-min)*(H-2*pad);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});
-  ctx.stroke();
-  ctx.font='12px system-ui';ctx.fillText(max.toFixed(0)+' g',5,pad);ctx.fillText(min.toFixed(0)+' g',5,H-pad);
-  ctx.fillText(a[0].date,pad,H-12);ctx.fillText(a.at(-1).date,W-100,H-12);
-}
 function updatePieceDetails(id){
   const p=pieces.find(x=>x.id===id);if(!p)return;
   const name=$('editName').value.trim(), type=$('editType').value.trim();
@@ -480,6 +479,10 @@ function updatePieceDetails(id){
   p.notes=$('editNotes').value;
   p.recipeId=$('editRecipe').value||null;
   p.season=$('editSeason').value.trim();
+  p.duration=Math.max(0,+$('editDuration').value||0)||null;
+  p.deadline=$('editDeadline').value|| (p.duration?addDays(p.date,p.duration):null);
+  p.weighIntervalDays=Math.max(1,+$('editWeighInterval').value||7);
+  if(p.dryingStarted){p.nextWeighingDate=$('editNextWeigh')?.value||p.nextWeighingDate||addDays(p.weighings.at(-1)?.date||p.date,p.weighIntervalDays);}
   p.notificationLog=p.notificationLog||{};
   save('✅ Fiche modifiée');openPiece(id);
 }
@@ -514,8 +517,8 @@ function startDrying(id){
   p.recipeId=exitRecipe||null;
   p.season=exitSeason;
   let current=p.weighings.at(-1)?.weight||p.weight;
-  let w=prompt('Poids réel à la sortie de salaison (g) :',current);
-  if(w===null)return;
+  let w=$('exitWeight')?.value;
+  if(w===undefined||w===''){w=prompt('Poids réel à la sortie de salaison (g) :',current);if(w===null)return;}
   w=Number(w);if(!w||w<=0)return alert('Indique un poids de sortie valide.');
   const date=$('exitDate')?.value||today();
   if(!date)return alert('Indique une date de sortie de salaison.');
