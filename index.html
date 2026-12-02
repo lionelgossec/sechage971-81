@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2f2924"><meta name="description" content="Suivi des salaisons, séchages, recettes et pertes de poids."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Charcut' Tracker V6.8</title>
+<title>Charcut' Tracker V6.9</title>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f4f1ec;color:#27231f}
 header{background:#2f2924;color:white;padding:22px 18px}h1{margin:0 0 5px;font-size:26px}header p{margin:0;opacity:.8}
@@ -17,7 +17,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th,td{t
 canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{display:flex;gap:8px;margin:0 0 14px;overflow:auto}.tabs button{white-space:nowrap;width:auto;padding:9px 14px}.tabs button.active{background:#2f2924}
 .recipe{border:1px solid #e5ddd5;border-radius:12px;padding:12px;margin:8px 0}.recipe h4{margin:0 0 6px}.notice{background:#f8f3e8;border-left:4px solid #9a7047;padding:10px;border-radius:6px;font-size:13px}.notify{background:#eee7e0;border-left:4px solid #6b4f3a;padding:10px;border-radius:6px;font-size:13px}.notify.ok{border-left-color:#26704a}.notify.warn{border-left-color:#9a7047}
 
-/* V6.8 — tableau de bord responsive et rappels hiérarchisés */
+/* V6.9 — tableau de bord responsive et rappels hiérarchisés */
 .dashboard-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 .piece-card{background:#fff;border:1px solid #e7dfd7;border-radius:16px;padding:15px;box-shadow:0 2px 8px #0000000a;min-width:0;display:flex;flex-direction:column;gap:10px}
 .piece-card.priority{border:2px solid #c66a22;box-shadow:0 3px 12px #c66a221c}
@@ -53,7 +53,7 @@ canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{di
 </style>
 </head>
 <body><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<header><h1>🥩 Charcut' Tracker <span class="badge">V6.8</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
+<header><h1>🥩 Charcut' Tracker <span class="badge">V6.9</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
 <main>
 <div class="tabs">
 <button id="tabDash" class="active" onclick="showTab('dash')">📊 Tableau de bord</button>
@@ -177,15 +177,29 @@ function idbPutState(){
   }));
 }
 async function initStorage(){
+  // V6.9 : ne jamais remplacer une sauvegarde IndexedDB non vide par des tableaux vides.
+  const rawPieces=localStorage.getItem('charcutPieces');
+  const rawRecipes=localStorage.getItem('charcutRecipes');
   const lp=readLocalArray('charcutPieces'), lr=readLocalArray('charcutRecipes');
-  let backup=null; try{backup=await idbGetState();}catch(e){}
-  if(lp.length===0 && lr.length===0 && backup){
-    pieces=Array.isArray(backup.pieces)?backup.pieces:[];
-    recipes=Array.isArray(backup.recipes)?backup.recipes:[];
-    try{localStorage.setItem('charcutPieces',JSON.stringify(pieces));localStorage.setItem('charcutRecipes',JSON.stringify(recipes));}catch(e){}
-  }else{
+  let backup=null; try{backup=await idbGetState();}catch(e){console.warn('Lecture IndexedDB impossible',e);}
+  const localHasData=lp.length>0 || lr.length>0;
+  const backupPieces=backup && Array.isArray(backup.pieces)?backup.pieces:[];
+  const backupRecipes=backup && Array.isArray(backup.recipes)?backup.recipes:[];
+  const backupHasData=backupPieces.length>0 || backupRecipes.length>0;
+  if(localHasData){
     pieces=lp; recipes=lr;
-    try{await idbPutState();}catch(e){}
+    try{await idbPutState();}catch(e){console.warn('Sauvegarde IndexedDB impossible',e);}
+  }else if(backupHasData){
+    pieces=backupPieces; recipes=backupRecipes;
+    try{
+      localStorage.setItem('charcutPieces',JSON.stringify(pieces));
+      localStorage.setItem('charcutRecipes',JSON.stringify(recipes));
+    }catch(e){console.warn('Restauration localStorage impossible',e);}
+  }else{
+    // Aucun contenu trouvé : démarrer vide, mais ne rien écrire en IndexedDB
+    // tant qu'une première donnée n'a pas été créée par l'utilisateur.
+    pieces=[]; recipes=[];
+    if(rawPieces===null && rawRecipes===null) console.info('Aucune donnée locale existante.');
   }
   pieces=pieces.map(normalizePiece);
   render();renderRecipes();populateRecipes();
