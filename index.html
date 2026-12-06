@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2f2924"><meta name="description" content="Suivi des salaisons, séchages, recettes et pertes de poids."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Charcut' Tracker V6.9.2</title>
+<title>Charcut' Tracker V6.10</title>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f4f1ec;color:#27231f}
 header{background:#2f2924;color:white;padding:22px 18px}h1{margin:0 0 5px;font-size:26px}header p{margin:0;opacity:.8}
@@ -53,7 +53,7 @@ canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{di
 </style>
 </head>
 <body><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<header><h1>🥩 Charcut' Tracker <span class="badge">V6.9.2</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
+<header><h1>🥩 Charcut' Tracker <span class="badge">V6.10</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
 <main>
 <div class="tabs">
 <button id="tabDash" class="active" onclick="showTab('dash')">📊 Tableau de bord</button>
@@ -77,7 +77,15 @@ canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{di
 <div><label>Filtrer</label><select id="pieceFilter" onchange="render()"><option value="active">En cours</option><option value="salting">🧂 Salaison</option><option value="drying">🌬️ Séchage</option><option value="all">Toutes</option><option value="done">✅ Terminées</option></select></div>
 </div>
 <div id="dashboard" class="muted">Aucune pièce enregistrée.</div>
-<div class="notice" style="margin-top:12px">💾 <b>Les données sont conservées dans le navigateur de cet appareil.</b> Utilise régulièrement « Exporter les données » pour créer une sauvegarde externe, surtout avant de changer de téléphone ou de navigateur.</div>
+<div class="notice" style="margin-top:12px">💾 <b>Les données sont conservées dans le navigateur de cet appareil</b> et, si tu es connecté ci-dessous, synchronisées avec tes autres appareils. L'export reste utile comme sauvegarde externe.</div>
+<div class="card" id="syncCard" style="margin-top:12px;box-shadow:none;border:1px solid #e6ded5"><h3 style="margin-top:0">🔄 Synchronisation entre appareils</h3>
+<div id="syncLoggedOut"><p class="muted" style="margin-top:0">Connecte-toi avec le même compte sur ton téléphone, ta tablette ou ton ordinateur pour y retrouver les mêmes pièces et recettes. Tes données actuelles sont conservées et fusionnées.</p>
+<div class="row"><div><label>Email</label><input id="syncLoginEmail" type="email" autocomplete="email"></div><div><label>Mot de passe</label><input id="syncLoginPassword" type="password" autocomplete="current-password"></div></div>
+<div class="actions"><button onclick="CharcutSync.login(false)">Se connecter</button><button class="secondary" onclick="CharcutSync.login(true)">Créer un compte</button></div>
+<div id="syncLoginMsg" class="muted" style="margin-top:8px"></div></div>
+<div id="syncLoggedIn" class="hidden"><p style="margin-top:0">Connecté : <b id="syncEmail"></b></p><div id="syncStatus" class="muted">—</div>
+<div class="actions"><button class="secondary" onclick="CharcutSync.sync()">Synchroniser maintenant</button><button class="secondary" onclick="CharcutSync.fullResync()">Tout resynchroniser</button><button class="secondary" onclick="CharcutSync.logout()">Se déconnecter</button></div></div>
+</div>
 <div class="actions"><button class="secondary" onclick="exportData()">Exporter les données</button><button class="secondary" onclick="document.getElementById('importFile').click()">Importer</button></div>
 <input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)"></div>
 </section>
@@ -235,6 +243,7 @@ function save(message){
     localStorage.setItem('charcutRecipes',JSON.stringify(recipes));
   }catch(e){console.warn('localStorage indisponible',e);}
   idbPutState().catch(e=>console.warn('IndexedDB indisponible',e));
+  try{window.CharcutSync&&CharcutSync.onLocalSave();}catch(e){console.warn('Synchro',e);}
   render();renderRecipes();populateRecipes();
   if(message)showToast(message);
   setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),40);
@@ -605,6 +614,7 @@ function reopenPiece(id){
 }
 function deletePiece(id){
   if(confirm('Supprimer cette pièce et tout son historique ?')){
+    window.CharcutSync&&CharcutSync.markDeleted('piece',id);
     pieces=pieces.filter(p=>p.id!==id);save('✅ Pièce supprimée');showTab('dash');
   }
 }
@@ -636,7 +646,7 @@ function renderRecipes(){
 function deleteRecipe(id){
   let used=pieces.some(p=>String(p.recipeId)===String(id));
   let msg=used?'Cette recette est utilisée par une ou plusieurs pièces. La supprimer la laissera dans leur historique sous forme de texte libre. Continuer ?':'Supprimer cette recette ?';
-  if(confirm(msg)){recipes=recipes.filter(r=>r.id!==id);save('✅ Recette supprimée')}
+  if(confirm(msg)){window.CharcutSync&&CharcutSync.markDeleted('recipe',id);recipes=recipes.filter(r=>r.id!==id);save('✅ Recette supprimée')}
 }
 function populateRecipes(){
   const el=$('recipe');
@@ -663,8 +673,10 @@ function importData(e){
   };
   r.readAsText(f);
 }
-initStorage().catch(e=>{pieces=readLocalArray('charcutPieces').map(normalizePiece);recipes=readLocalArray('charcutRecipes');render();renderRecipes();populateRecipes();});
+initStorage().catch(e=>{pieces=readLocalArray('charcutPieces').map(normalizePiece);recipes=readLocalArray('charcutRecipes');render();renderRecipes();populateRecipes();})
+  .then(()=>{try{window.CharcutSync&&CharcutSync.start();}catch(e){console.warn('Synchro indisponible',e);}});
 </script>
+<script src="sync.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
