@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2f2924"><meta name="description" content="Suivi des salaisons, séchages, recettes et pertes de poids."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Charcut' Tracker V6.10</title>
+<title>Charcut' Tracker V6.11</title>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f4f1ec;color:#27231f}
 header{background:#2f2924;color:white;padding:22px 18px}h1{margin:0 0 5px;font-size:26px}header p{margin:0;opacity:.8}
@@ -26,6 +26,15 @@ canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{di
 .stage-pill{font-size:12px;border-radius:999px;padding:4px 8px;background:#eee7e0;white-space:nowrap}.stage-pill.salting{background:#f4e9d3;color:#80501a}.stage-pill.drying{background:#e1eee7;color:#245b43}.stage-pill.done{background:#e8e8e8;color:#555}
 .reminder-banner{padding:10px 12px;border-radius:10px;font-weight:750;font-size:13px;line-height:1.4}.reminder-banner.today{background:#fff0c2;color:#713b00;border:1px solid #f0d27b}.reminder-banner.late{background:#fce4e4;color:#861515;border:1px solid #edb6b6}.reminder-banner.upcoming{background:#f1eee9;color:#62564c}.reminder-banner.target{background:#e2f2e7;color:#205b37;border:1px solid #b4ddc1}
 .metrics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mini-metric{background:#f8f5f1;border-radius:10px;padding:9px;min-width:0}.mini-metric span{display:block;color:#766e67;font-size:12px}.mini-metric strong{display:block;font-size:18px;overflow-wrap:anywhere}.progress-track{height:7px;border-radius:10px;background:#e9e2db;overflow:hidden}.progress-fill{height:100%;background:#2f6f58;border-radius:10px}.card-action{margin-top:auto}.reminder-list{display:grid;gap:8px}.reminder-item{padding:12px;border-radius:11px;border:1px solid #e7dfd7;background:#faf8f5;line-height:1.45}.reminder-item.today{background:#fff0c2;border-color:#f0d27b;color:#713b00}.reminder-item.late{background:#fce4e4;border-color:#edb6b6;color:#861515}.reminder-item.target{background:#e2f2e7;border-color:#b4ddc1;color:#205b37}.reminder-item.upcoming{background:#f7f4ef}.reminder-item small{color:inherit;opacity:.85}.dashboard-toolbar{display:flex;gap:12px;align-items:end}.dashboard-toolbar>div{flex:1;min-width:0}
+/* V6.11 — liste d'actions cliquables */
+.action-group-title{font-size:15px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.action-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.action-tile{display:flex;align-items:center;gap:10px;width:100%;margin:0;text-align:left;cursor:pointer;padding:12px;border-radius:11px;border:1px solid #e7dfd7;background:#faf8f5;color:#27231f;font-weight:400;line-height:1.45;transition:transform .1s ease,box-shadow .1s ease}
+.action-tile:hover,.action-tile:focus-visible{box-shadow:0 3px 10px #0000001a;transform:translateY(-1px);outline:none}
+.action-tile:active{transform:none}
+.action-tile .action-body{flex:1;min-width:0}.action-tile .action-label{font-size:11px;font-weight:850;letter-spacing:.04em;margin-bottom:3px}.action-tile .action-go{font-size:22px;opacity:.55;flex:none}
+.action-tile.today{background:#fff0c2;border-color:#f0d27b;color:#713b00}.action-tile.late{background:#fce4e4;border-color:#edb6b6;color:#861515}.action-tile.target{background:#e2f2e7;border-color:#b4ddc1;color:#205b37}.action-tile.upcoming{background:#f7f4ef}
+.action-tile small{color:inherit;opacity:.85}.action-empty{color:#766e67;font-size:14px}
 @media(max-width:900px){.dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){main{padding:10px}.card{padding:13px;border-radius:13px}header{padding:18px 14px}h1{font-size:22px}.tabs{gap:6px}.tabs button{padding:9px 11px;font-size:13px}.dashboard-cards{grid-template-columns:1fr;gap:10px}.dashboard-toolbar{display:grid;grid-template-columns:1fr;gap:0}.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric .big{font-size:21px}.actions{flex-direction:column}.actions button{width:100%}table{display:block;overflow-x:auto;white-space:nowrap;font-size:12px}canvas{height:210px}}
 
@@ -53,7 +62,7 @@ canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{di
 </style>
 </head>
 <body><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<header><h1>🥩 Charcut' Tracker <span class="badge">V6.10</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
+<header><h1>🥩 Charcut' Tracker <span class="badge">V6.11</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
 <main>
 <div class="tabs">
 <button id="tabDash" class="active" onclick="showTab('dash')">📊 Tableau de bord</button>
@@ -64,7 +73,10 @@ canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{di
 </div>
 
 <section id="dash">
-<div class="card"><h2>⏰ Rappels</h2><div id="reminderSummary" class="notify ok">Aucun rappel en attente.</div><div id="reminders" class="muted" style="margin-top:10px">Aucune échéance.</div><div class="muted" style="margin-top:10px">Les rappels sont calculés localement à chaque ouverture de l'application. Si tu ne l'ouvres pas pendant quelques jours, les échéances dépassées apparaissent comme <b>en retard</b> à ton retour.</div></div>
+<div class="card"><h2>✅ Actions</h2><div id="reminderSummary" class="notify ok">Aucune action en attente.</div>
+<h3 class="action-group-title">🔔 À faire <span id="actionsTodoCount" class="badge">0</span></h3><div id="actionsTodo" class="action-list"></div>
+<h3 class="action-group-title">⏳ En cours <span id="actionsOngoingCount" class="badge">0</span></h3><div id="actionsOngoing" class="action-list"></div>
+<div class="muted" style="margin-top:10px">Touche une action pour ouvrir la fiche de la pièce. Les échéances sont calculées localement à chaque ouverture : si tu n'ouvres pas l'application pendant quelques jours, celles qui sont dépassées apparaissent <b>en retard</b> à ton retour.</div></div>
 <div class="card"><h2>Mes pièces <span id="pieceCount" class="badge">0</span></h2>
 <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
 <div class="notice"><b id="statActive">0</b><br><span class="muted">En cours</span></div>
@@ -287,6 +299,8 @@ function reminderItems(){
           :late===0
             ?`<b>${esc(p.name)}</b> — ⚖️ pesée à faire aujourd’hui<br><small class="muted">Tous les ${p.weighIntervalDays} j</small>`
             :`<b>${esc(p.name)}</b> — ⚖️ prochaine pesée le ${formatDate(p.nextWeighingDate)}<br><small class="muted">Dans ${Math.abs(late)} j</small>`});
+      }else{
+        items.push({p,date:'9999-12-31',type:'undated',priority:4,html:`<b>${esc(p.name)}</b> — 🌬️ séchage en cours<br><small class="muted">Prochaine pesée à définir</small>`});
       }
     }else if(p.deadline){
       const late=daysBetween(p.deadline,now);
@@ -295,26 +309,28 @@ function reminderItems(){
         :late===0
           ?`<b>${esc(p.name)}</b> — 🧂 fin de salaison aujourd’hui<br><small class="muted">Pense à enregistrer la sortie de salaison.</small>`
           :`<b>${esc(p.name)}</b> — 🧂 fin de salaison le ${formatDate(p.deadline)}<br><small class="muted">Dans ${Math.abs(late)} j</small>`});
+    }else{
+      items.push({p,date:'9999-12-31',type:'undated',priority:4,html:`<b>${esc(p.name)}</b> — 🧂 salaison en cours<br><small class="muted">Pas de date de fin enregistrée</small>`});
     }
   }
   return items.sort((a,b)=>a.priority-b.priority||a.date.localeCompare(b.date)||String(a.p.name).localeCompare(String(b.p.name)));
 }
 function renderReminders(){
-  const items=reminderItems(),todayItems=items.filter(x=>x.priority<=2 && (x.date<=today() || x.type==='target')),late=items.filter(x=>x.late>0);
+  const items=reminderItems();
+  const stateOf=r=>r.type==='target'?'target':(r.late>0?'late':(r.date===today()?'today':'upcoming'));
+  const labels={late:'EN RETARD',today:'AUJOURD’HUI',target:'OBJECTIF ATTEINT',upcoming:'À VENIR'};
+  const tile=r=>{const state=stateOf(r);const label=r.type==='undated'?'EN COURS':labels[state];return `<button type="button" class="action-tile ${state}" onclick="openPiece(${r.p.id})" title="Ouvrir la fiche de ${esc(r.p.name)}"><div class="action-body"><div class="action-label">${label}</div>${r.html}</div><span class="action-go" aria-hidden="true">›</span></button>`;};
+  const todo=items.filter(r=>stateOf(r)!=='upcoming'),ongoing=items.filter(r=>stateOf(r)==='upcoming');
+  const todoBox=$('actionsTodo'),ongoingBox=$('actionsOngoing');
+  if(todoBox)todoBox.innerHTML=todo.length?todo.map(tile).join(''):'<div class="action-empty">✅ Rien à faire pour le moment.</div>';
+  if(ongoingBox)ongoingBox.innerHTML=ongoing.length?ongoing.map(tile).join(''):'<div class="action-empty">Aucune pièce en cours.</div>';
+  if($('actionsTodoCount'))$('actionsTodoCount').textContent=todo.length;
+  if($('actionsOngoingCount'))$('actionsOngoingCount').textContent=ongoing.length;
   const summary=$('reminderSummary');
   if(summary){
-    if(late.length||items.some(x=>x.type==='target')){
-      summary.className='notify warn';
-      summary.innerHTML=`🔔 <b>${late.length+(items.some(x=>x.type==='target')?1:0)} action${late.length+(items.some(x=>x.type==='target')?1:0)>1?'s':''} à regarder</b>`;
-    }else if(todayItems.length){
-      summary.className='notify warn';summary.innerHTML=`🔔 <b>${todayItems.length} rappel${todayItems.length>1?'s':''} aujourd'hui</b>`;
-    }else{
-      summary.className='notify ok';summary.textContent='✅ Aucun rappel en attente.';
-    }
+    if(todo.length){summary.className='notify warn';summary.innerHTML=`🔔 <b>${todo.length} action${todo.length>1?'s':''} à faire</b>${todo.some(r=>r.late>0)?' · dont '+todo.filter(r=>r.late>0).length+' en retard':''}`;}
+    else{summary.className='notify ok';summary.textContent='✅ Aucune action en attente.';}
   }
-  const box=$('reminders');
-  if(!box)return;
-  box.className='reminder-list';box.innerHTML=items.length?items.slice(0,12).map(r=>{const state=r.type==='target'?'target':(r.late>0?'late':(r.date===today()?'today':'upcoming'));const label=state==='late'?'EN RETARD':state==='today'?'AUJOURD’HUI':state==='target'?'OBJECTIF ATTEINT':'À VENIR';return `<div class="reminder-item ${state}"><div style="font-size:11px;font-weight:850;letter-spacing:.04em;margin-bottom:4px">${label}</div>${r.html}</div>`}).join(''):'<span class="muted">Aucune échéance enregistrée.</span>';
 }
 function showTab(tab){
   ['dash','pieces','new','recipes','safety','detail'].forEach(x=>{
