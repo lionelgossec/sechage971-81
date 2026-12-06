@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2f2924"><meta name="description" content="Suivi des salaisons, séchages, recettes et pertes de poids."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Charcut' Tracker V6.9</title>
+<title>Charcut' Tracker V6.9.2</title>
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f4f1ec;color:#27231f}
 header{background:#2f2924;color:white;padding:22px 18px}h1{margin:0 0 5px;font-size:26px}header p{margin:0;opacity:.8}
@@ -53,7 +53,7 @@ canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{di
 </style>
 </head>
 <body><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<header><h1>🥩 Charcut' Tracker <span class="badge">V6.9</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
+<header><h1>🥩 Charcut' Tracker <span class="badge">V6.9.2</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
 <main>
 <div class="tabs">
 <button id="tabDash" class="active" onclick="showTab('dash')">📊 Tableau de bord</button>
@@ -437,7 +437,7 @@ function openPiece(id){
     ${stage==='drying'?`<h3>⚖️ Action du moment</h3><div class="row"><div><label>Date de pesée</label><input id="wd" type="date" value="${today()}"></div><div><label>Poids actuel (g)</label><input id="ww" type="number" min="1" step="0.1" placeholder="Poids mesuré"></div></div><button onclick="weigh(${p.id})">💾 Enregistrer une pesée</button>`:''}
     <h3>📈 Évolution du séchage</h3><p class="muted">Les repères de perte et le poids cible sont calculés à partir de P0 (${p.dryingStartWeight||'—'} g).</p><canvas id="chart" width="900" height="300"></canvas><div id="chartLegend" class="target-legend"></div>
     <h3>Historique des pesées</h3><table><tr><th>Date</th><th>Poids</th><th>Perte depuis P0</th></tr>${sorted.slice().reverse().map(x=>`<tr><td>${formatDate(x.date)}</td><td>${x.weight} g</td><td>${p.dryingStartWeight?pct(p,x.weight).toFixed(1)+' %':'—'}</td></tr>`).join('')}</table>
-    ${stage==='drying'&&targetReached?`<button onclick="completePiece(${p.id})">✅ Terminer la pièce</button>`:''}
+    ${stage==='drying'?`<div class="notice"><b>Tu peux arrêter le séchage quand tu le souhaites.</b><br>L'objectif de perte est indicatif : tu décides quand la pièce est terminée.</div><button onclick="completePiece(${p.id})">✅ Arrêter le séchage et terminer la pièce</button>`:''}
     ${stage==='done'?`<button class="secondary" onclick="reopenPiece(${p.id})">↩️ Réouvrir la pièce</button>`:''}
     <h3>📸 Photo finale</h3>${p.finalPhoto?`<img src="${p.finalPhoto}" alt="Photo finale de ${esc(p.name)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#f4f1ec;display:block"><div class="actions"><button class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Remplacer</button><button class="secondary" onclick="removeFinalPhoto(${p.id})">🗑️ Supprimer</button></div>`:`<button class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Prendre / ajouter une photo finale</button>`}
     <input id="finalPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="saveFinalPhoto(event,${p.id})">
@@ -451,7 +451,7 @@ function openPiece(id){
     <label>Durée prévue de salaison (jours)</label><input id="editDuration" type="number" min="0" value="${p.duration||''}"><label>Date prévue de sortie</label><input id="editDeadline" type="date" value="${p.deadline||''}">
     <label>Protocole / résultat retenu</label><textarea id="editSaltProtocol" rows="3">${esc(p.saltProtocol||'')}</textarea>
     <div class="row"><div><label>Objectif de perte au séchage (%)</label><input id="editDryTarget" type="number" min="1" max="90" step="1" value="${p.dryTarget||''}"></div><div><label>Intervalle entre pesées (jours)</label><input id="editWeighInterval" type="number" min="1" value="${p.weighIntervalDays||7}"></div></div>
-    ${p.dryingStarted?`<label>Prochaine pesée prévue</label><input id="editNextWeigh" type="date" value="${p.nextWeighingDate||''}">`:''}
+    ${p.dryingStarted?`<div class="row"><div><label>Poids au début du séchage — P0 (g)</label><input id="editP0" type="number" min="1" step="0.1" value="${p.dryingStartWeight||''}"></div><div><label>Date de début du séchage</label><input id="editDryingStartDate" type="date" value="${p.dryingStartDate||''}"></div></div><div class="notice">Modifier P0 recalcule automatiquement le pourcentage de perte et tous les poids cibles. L'historique des pesées n'est pas modifié.</div><label>Prochaine pesée prévue</label><input id="editNextWeigh" type="date" value="${p.nextWeighingDate||''}">`:''}
     <label>Recette</label><select id="editRecipe">${recipeOptions}</select><label>Assaisonnement / finition</label><textarea id="editSeason" rows="3">${esc(p.season||'')}</textarea><label>Notes</label><textarea id="editNotes" rows="3">${esc(p.notes||'')}</textarea>
     <div class="actions"><button onclick="updatePieceDetails(${p.id})">💾 Enregistrer les modifications</button><button class="secondary" onclick="openPiece(${p.id})">Annuler</button></div>
   </div>
@@ -464,7 +464,7 @@ function drawChart(p){
   const c=$('chart');if(!c)return;const ctx=c.getContext('2d'),W=c.width,H=c.height,padL=55,padR=85,padT=20,padB=42;
   ctx.clearRect(0,0,W,H);let a=[...p.weighings].sort((x,y)=>x.date.localeCompare(y.date));
   const p0=Number(p.dryingStartWeight)||0;const goal=Number(p.dryTarget)||30;
-  const startIndex=a.findIndex(x=>x.date===p.dryingStartDate&&Number(x.weight)===p0);if(startIndex>=0)a=a.slice(startIndex);
+  if(p.dryingStartDate)a=a.filter(x=>x.date>=p.dryingStartDate);
   const lower=Math.max(5,Math.floor((goal-15)/5)*5),upper=Math.min(85,Math.floor((goal+5)/5)*5);const targets=[];for(let t=lower;t<=upper;t+=5)targets.push(t);if(!targets.includes(goal))targets.push(goal);targets.sort((x,y)=>x-y);
   const targetWeights=targets.map(t=>p0*(1-t/100));const values=a.map(x=>Number(x.weight)).concat(targetWeights).filter(Number.isFinite);if(!values.length){ctx.fillText('Aucune donnée de poids.',padL,100);return;}
   let min=Math.min(...values),max=Math.max(...values);if(min===max){min-=5;max+=5;}const range=max-min;min-=range*.08;max+=range*.08;
@@ -496,7 +496,15 @@ function updatePieceDetails(id){
   p.duration=Math.max(0,+$('editDuration').value||0)||null;
   p.deadline=$('editDeadline').value|| (p.duration?addDays(p.date,p.duration):null);
   p.weighIntervalDays=Math.max(1,+$('editWeighInterval').value||7);
-  if(p.dryingStarted){p.nextWeighingDate=$('editNextWeigh')?.value||p.nextWeighingDate||addDays(p.weighings.at(-1)?.date||p.date,p.weighIntervalDays);}
+  if(p.dryingStarted){
+    const p0=Number($('editP0')?.value);
+    const dryingDate=$('editDryingStartDate')?.value||p.dryingStartDate;
+    if(!Number.isFinite(p0)||p0<=0)return alert('Indique un P0 valide supérieur à zéro.');
+    if(!dryingDate)return alert('Indique une date de début de séchage valide.');
+    p.dryingStartWeight=p0;
+    p.dryingStartDate=dryingDate;
+    p.nextWeighingDate=$('editNextWeigh')?.value||p.nextWeighingDate||addDays(p.weighings.at(-1)?.date||p.date,p.weighIntervalDays);
+  }
   p.notificationLog=p.notificationLog||{};
   save('✅ Fiche modifiée');openPiece(id);
 }
@@ -585,8 +593,9 @@ function removeFinalPhoto(id){
 }
 function completePiece(id){
   let p=pieces.find(x=>x.id===id);if(!p)return;
+  if(!confirm('Confirmer l’arrêt du séchage et le classement de cette pièce comme terminée ? L’objectif de perte n’a pas besoin d’être atteint.'))return;
   p.completed=true;p.completedDate=today();p.nextWeighingDate=null;
-  save('✅ Pièce terminée');openPiece(id);
+  save('✅ Séchage arrêté — pièce terminée');openPiece(id);
 }
 function reopenPiece(id){
   let p=pieces.find(x=>x.id===id);if(!p)return;
