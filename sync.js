@@ -1,4 +1,4 @@
-/* Charcut' Tracker V6.10 — synchronisation multi-appareils (Supabase)
+/* Charcut' Tracker V6.12 — synchronisation multi-appareils (Supabase)
  * Principe :
  *  - Les données restent d'abord locales (localStorage + IndexedDB), l'app marche hors ligne.
  *  - Chaque pièce / recette est une ligne distincte côté serveur : la fusion se fait élément par élément.
@@ -98,6 +98,7 @@
 
   // ---------- application locale des données distantes ----------
   function persistLocal(){
+    if(typeof persistAll === 'function'){ persistAll(); return; }
     try{
       localStorage.setItem('charcutPieces', JSON.stringify(pieces));
       localStorage.setItem('charcutRecipes', JSON.stringify(recipes));
@@ -149,7 +150,8 @@
           pieces.sort((a,b)=>Number(b.id)-Number(a.id));
           recipes.sort((a,b)=>Number(b.id)-Number(a.id));
           persistLocal();
-          if(typeof render==='function'){ render(); renderRecipes(); populateRecipes(); }
+          if(typeof renderAll==='function') renderAll();
+          else if(typeof render==='function'){ render(); renderRecipes(); populateRecipes(); }
           const open = document.getElementById('pieces');
           if(open && !open.classList.contains('hidden') && typeof renderAllPieces==='function') renderAllPieces();
         }
@@ -170,7 +172,7 @@
         meta.lastSync = new Date().toISOString(); lastError = null; saveMeta();
       }catch(e){
         console.warn('Synchro impossible', e);
-        lastError = e.message || String(e);
+        lastError = friendly(e);
       }finally{
         running = null; updateUI();
         if(again){ again = false; schedule(300); }
@@ -179,11 +181,22 @@
     return running;
   }
 
+  // ---------- messages d'erreur compréhensibles ----------
+  function friendly(e){
+    const m = (e && e.message) || String(e || '');
+    if(/Non connecté/i.test(m)) return 'Session expirée : reconnecte-toi dans « Données et sauvegarde ».';
+    if(/fetch|network|load failed|réseau/i.test(m)) return 'Connexion au serveur impossible. Nouvel essai automatique dans une minute.';
+    if(/^Serveur 5/.test(m)) return 'Le serveur ne répond pas pour le moment. Nouvel essai automatique dans une minute.';
+    if(/^Serveur 4/.test(m)) return 'Le serveur a refusé l’envoi. Essaie « Tout resynchroniser » dans les options avancées.';
+    return 'Synchronisation impossible pour le moment. Nouvel essai automatique dans une minute.';
+  }
+
   // ---------- interface ----------
   function $(id){ return document.getElementById(id); }
   function setStatus(t){ const el=$('syncStatus'); if(el) el.textContent = t; }
   function updateUI(){
     const out=$('syncLoggedOut'), inn=$('syncLoggedIn');
+    if(typeof renderDataStatus === 'function') renderDataStatus();
     if(!out || !inn) return;
     out.classList.toggle('hidden', !!session); inn.classList.toggle('hidden', !session);
     if(session){
@@ -209,11 +222,13 @@
       $('syncLoginPassword').value = ''; msg.textContent = '';
       updateUI(); await sync();
     }catch(e){
-      msg.textContent = /confirm/i.test(e.message) ? '📧 Confirme d’abord ton adresse avec le lien reçu par email.' : /invalid/i.test(e.message) ? 'Email ou mot de passe incorrect.' : ('Erreur : ' + e.message);
+      msg.textContent = /confirm/i.test(e.message) ? '📧 Confirme d’abord ton adresse avec le lien reçu par email.' : /invalid/i.test(e.message) ? 'Email ou mot de passe incorrect.' : /already|registered/i.test(e.message) ? 'Un compte existe déjà avec cet email : appuie sur « Se connecter ».' : /fetch|network|load failed/i.test(e.message) ? 'Connexion impossible : vérifie ton réseau puis réessaie.' : ('Connexion impossible : ' + e.message);
     }
   }
-  function logout(){
-    if(!confirm('Se déconnecter ? Les données restent sur cet appareil, mais ne seront plus synchronisées.')) return;
+  async function logout(){
+    const text = 'Les données restent sur cet appareil, mais ne seront plus synchronisées.';
+    const ok = typeof window.askConfirm === 'function' ? await window.askConfirm({ title:'Se déconnecter ?', text, ok:'Se déconnecter' }) : confirm('Se déconnecter ? ' + text);
+    if(!ok) return;
     const s = session; session = null; saveSession();
     meta.cursor = null; saveMeta(); // à la reconnexion, tout sera re-fusionné
     if(s) fetch(SUPABASE_URL + '/auth/v1/logout', { method:'POST', headers:{ apikey:SUPABASE_KEY, Authorization:'Bearer '+s.access_token } }).catch(()=>{});
@@ -224,6 +239,7 @@
   window.CharcutSync = {
     onLocalSave(){ detectChanges(); if(Object.keys(meta.dirty).length){ updateUI(); schedule(); } },
     markDeleted, sync, login, logout, fullResync,
+    status(){ return { loggedIn: !!session, email: session && session.email, pending: Object.keys(meta.dirty).length, lastSync: meta.lastSync, error: lastError, online: navigator.onLine }; },
     start(){
       // Premier lancement après mise à jour : toutes les données existantes seront envoyées
       detectChanges(); updateUI();
