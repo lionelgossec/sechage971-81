@@ -11,23 +11,24 @@ colors:
   sand: "#eee7e0"
   ink: "#27231f"
   ink-soft: "#332b25"
-  muted: "#766e67"
+  muted: "#6f6760"
   hairline: "#e7dfd7"
-  field-stroke: "#d8d0c8"
+  field-stroke: "#a89c90"
   cure-amber: "#9a7047"
   notice-cream: "#f8f3e8"
+  notice-stroke: "#e8dcc4"
   drying-green: "#2f6f58"
   ok-green: "#26704a"
   danger-red: "#a13b30"
   today-bg: "#fff0c2"
   today-ink: "#713b00"
-  today-stroke: "#f0d27b"
+  today-stroke: "#e0b94a"
   late-bg: "#fce4e4"
   late-ink: "#861515"
-  late-stroke: "#edb6b6"
+  late-stroke: "#e39c9c"
   target-bg: "#e2f2e7"
   target-ink: "#205b37"
-  target-stroke: "#b4ddc1"
+  target-stroke: "#9fd0ae"
   priority-orange: "#c66a22"
   overdue-red: "#b83b35"
   salting-bg: "#f4e9d3"
@@ -82,19 +83,23 @@ components:
     backgroundColor: "{colors.walnut}"
     textColor: "{colors.surface}"
     rounded: "{rounded.control}"
-    padding: "10px"
+    padding: "10px 14px"
+    height: "44px"
   button-secondary:
     backgroundColor: "{colors.sand}"
     textColor: "{colors.ink-soft}"
     rounded: "{rounded.control}"
     padding: "10px"
   tab:
-    backgroundColor: "{colors.walnut}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.control}"
-    padding: "9px 14px"
+    backgroundColor: "transparent"
+    textColor: "{colors.muted}"
+    rounded: "{rounded.tile}"
+    height: "52px"
   tab-active:
-    backgroundColor: "{colors.espresso}"
+    backgroundColor: "{colors.sand}"
+    textColor: "{colors.espresso}"
+  tab-new:
+    backgroundColor: "{colors.walnut}"
     textColor: "{colors.surface}"
   input:
     backgroundColor: "{colors.surface}"
@@ -162,7 +167,7 @@ Une palette de terre et de cave : bruns chauds pour la structure, couleurs d'ét
 - **Espresso** (espresso) : en-tête de l'app, onglet actif, couleur de thème du navigateur.
 
 ### Secondary
-- **Ambre de salaison** (cure-amber) : filet gauche des encarts d'information et d'avertissement, sur fond crème (notice-cream).
+- **Ambre de salaison** (cure-amber) : teinte des encarts d'information, fond crème (notice-cream) cerclé de notice-stroke.
 - **Vert de séchage** (drying-green) : barre de progression vers l'objectif de perte et courbe du graphique.
 
 ### Neutral
@@ -219,14 +224,17 @@ Profondeur légère et ambiante : les cartes flottent à peine au-dessus du parc
 
 ## Shapes
 
-Des coins doux partout, de plus en plus ronds avec la taille : 6px pour les encarts, 9px pour boutons et champs, 11 à 12px pour tuiles et cases, 16px pour les cartes (13px sur mobile), pilules entièrement arrondies pour étapes et badges. Les encarts d'info portent un filet gauche de 4px.
+Des coins doux partout, de plus en plus ronds avec la taille : 6px pour les encarts, 9px pour boutons et champs, 11 à 12px pour tuiles et cases, 16px pour les cartes (13px sur mobile), pilules entièrement arrondies pour étapes et badges. Les encarts d'info sont teintés et entièrement cerclés (1px) : pas de filet latéral.
 
 ## Components
 
 ### Buttons
-- **Shape :** coins doux (9px), pleine largeur par défaut, 12px au-dessus.
+- **Shape :** coins doux (9px), pleine largeur par défaut, 12px au-dessus, 44px de haut minimum.
 - **Primary :** noyer, texte blanc, gras 700. Pas de bordure.
-- **Secondary :** sable, encre douce. Pour retour, annuler, export, import.
+- **Secondary :** sable, encre douce. Pour annuler, export, import.
+- **Ghost :** contour field-stroke, texte noyer. Pour une action importante mais pas principale (« Terminer la pièce… »).
+- **Danger :** blanc cerclé late-stroke, encre « en retard ». Réservé à la zone sensible.
+- **Une seule action principale (noyer) par écran.**
 - **Libellés :** emoji + verbe (« 💾 Enregistrer une pesée »).
 
 ### Chips
@@ -243,13 +251,32 @@ Des coins doux partout, de plus en plus ronds avec la taille : 6px pour les enca
 
 ### Inputs / Fields
 - **Style :** blanc, filet 1px field-stroke, 9px, padding 10px, libellé 13px gras au-dessus.
-- **Focus :** style navigateur par défaut.
+- **Focus :** contour espresso de 2px décalé de 2px sur tout élément focalisable.
+- **Erreur :** bordure danger-red, message en encre « en retard » sous le champ, focus sur le champ. Les nombres acceptent la virgule (`inputmode="decimal"`).
 
 ### Navigation
-- **Onglets :** rangée de boutons noyer défilante ; l'onglet actif passe en espresso. Retour au tableau de bord par un bouton secondaire « ← Tableau de bord ».
+- **Barre d'onglets en bas (pouce) :** 4 entrées fixes (Tableau, Pièces, Recettes, ➕ Nouvelle), 52px de haut, au-dessus de la zone sûre de l'iPhone. L'onglet actif est sable à encre espresso avec `aria-current="page"` ; « Nouvelle » est l'action noyer. À partir de 900px, la barre remonte sous l'en-tête.
+- **En-tête :** titre, version lisible, et pastille d'état des données (synchro, attente, hors ligne, export à faire) qui ouvre l'écran « Données et sauvegarde ».
+- **Fiche :** en-tête collant « ‹ Retour » + nom de la pièce + pastille d'étape.
+- Sécurité et Données sont des liens en bas du tableau de bord.
 
 ### Tuile d'action (signature)
 Tuile cliquable du tableau de bord : statut en majuscules 11px, nom de la pièce en gras, action à faire, date en petit, chevron « › » à droite. Couleur selon l'urgence (règle du trio). Elle ouvre la fiche de la pièce.
+
+### Ligne de pièce
+Bouton pleine largeur, blanc cerclé de filet : nom en gras, pastille d'étape et prochaine échéance relative (« pesée dans 3 j »), chiffre clé à droite (perte en %, poids, ou résultat), barre de progression vers l'objectif en séchage. Bordure de la couleur d'urgence si besoin. Sert au tableau de bord (« À venir ») et à la liste des pièces.
+
+### Action du moment
+Bloc cerclé de noyer (2px) qui porte la seule action principale de la fiche : sortie de salaison ou pesée.
+
+### Carte de résultat
+Pièce terminée : bloc vert (trio objectif) avec perte, durée de séchage et totale, note en étoiles, avis, puis « 🔁 Refaire cette pièce ».
+
+### Historique des pesées
+Lignes touchables (étape, date, poids, perte) qui ouvrent la correction. Étapes : 🧂 Mise en sel, 🌬️ P0, ⚖️ Pesée, ✅ Pesée finale.
+
+### Dialogues et toasts
+Dialogue natif `<dialog>` pour confirmer et saisir (jamais `alert()`/`confirm()`). Toast vert forêt au-dessus de la barre d'onglets, 4 s, ou 10 s avec « Annuler » pour toute suppression ou import.
 
 ### Cases de mesures
 Grille 2 colonnes de puits clairs : grand chiffre gras, libellé grisé dessous (ou au-dessus en petit sur les cartes de pièce).
@@ -267,3 +294,5 @@ Grille 2 colonnes de puits clairs : grand chiffre gras, libellé grisé dessous 
 - **Don't** utiliser rouge, ambre ou vert pâle pour autre chose qu'un état de pièce.
 - **Don't** ajouter une police web ou une bibliothèque d'icônes : pile système et emojis seulement.
 - **Don't** renforcer l'ombre pour signaler l'urgence : c'est le rôle de la bordure.
+- **Don't** utiliser `alert()` ou `confirm()`, ni de cible tactile de moins de 44px.
+- **Don't** supprimer ou écraser des données sans « Annuler » pendant 10 s.

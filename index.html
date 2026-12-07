@@ -2,160 +2,301 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2f2924"><meta name="description" content="Suivi des salaisons, séchages, recettes et pertes de poids."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Charcut' Tracker V6.11</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f2924"><meta name="description" content="Suivi des salaisons, séchages, recettes et pertes de poids."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Charcut' Tracker V6.12</title>
 <style>
-body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f4f1ec;color:#27231f}
-header{background:#2f2924;color:white;padding:22px 18px}h1{margin:0 0 5px;font-size:26px}header p{margin:0;opacity:.8}
-main{max-width:1100px;margin:auto;padding:18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.card{background:white;border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;margin-bottom:14px}
-label{display:block;font-size:13px;font-weight:650;margin:10px 0 4px}input,select,textarea,button{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8d0c8;border-radius:9px;font:inherit}textarea{min-height:80px}
-button{background:#6b4f3a;color:white;border:0;font-weight:700;cursor:pointer;margin-top:12px}button.secondary{background:#eee7e0;color:#332b25}
-.actions{display:flex;gap:8px}.actions button{flex:1}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #eee}
-.badge{display:inline-block;padding:4px 8px;border-radius:20px;background:#eee7e0;font-size:12px}.big{font-size:28px;font-weight:800}.muted{color:#766e67}.danger{color:#a13b30}.ok{color:#26704a}.hidden{display:none}
-canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{display:flex;gap:8px;margin:0 0 14px;overflow:auto}.tabs button{white-space:nowrap;width:auto;padding:9px 14px}.tabs button.active{background:#2f2924}
-.recipe{border:1px solid #e5ddd5;border-radius:12px;padding:12px;margin:8px 0}.recipe h4{margin:0 0 6px}.notice{background:#f8f3e8;border-left:4px solid #9a7047;padding:10px;border-radius:6px;font-size:13px}.notify{background:#eee7e0;border-left:4px solid #6b4f3a;padding:10px;border-radius:6px;font-size:13px}.notify.ok{border-left-color:#26704a}.notify.warn{border-left-color:#9a7047}
+/* V6.12 — « Le carnet du saloir » : voir DESIGN.md */
+:root{
+  --espresso:#2f2924;--walnut:#6b4f3a;--walnut-deep:#5a4231;--parchment:#f4f1ec;--surface:#fff;--surface-warm:#faf8f5;--metric-well:#f8f5f1;--sand:#eee7e0;--sand-deep:#e4dbd2;
+  --ink:#27231f;--ink-soft:#332b25;--muted:#6f6760;--hairline:#e7dfd7;--field-stroke:#a89c90;
+  --cure-amber:#9a7047;--notice-cream:#f8f3e8;--notice-stroke:#e8dcc4;--drying-green:#2f6f58;--ok-green:#26704a;--danger-red:#a13b30;
+  --today-bg:#fff0c2;--today-ink:#713b00;--today-stroke:#e0b94a;--late-bg:#fce4e4;--late-ink:#861515;--late-stroke:#e39c9c;--target-bg:#e2f2e7;--target-ink:#205b37;--target-stroke:#9fd0ae;
+  --salting-bg:#f4e9d3;--salting-ink:#80501a;--drying-bg:#e1eee7;--drying-ink:#245b43;--toast-forest:#18352b;
+  --font:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --tabbar-h:64px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);margin:0;background:var(--parchment);color:var(--ink);line-height:1.45;font-variant-numeric:tabular-nums}
+::selection{background:#e6d3bd;color:var(--ink)}
+input,textarea{caret-color:var(--walnut)}
+a{color:var(--walnut);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--espresso);outline-offset:2px}
+h2{font-size:21px;margin:0 0 12px;line-height:1.25}h3{font-size:17px;margin:22px 0 10px;line-height:1.3}
+p{max-width:70ch}
 
-/* V6.9 — tableau de bord responsive et rappels hiérarchisés */
-.dashboard-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
-.piece-card{background:#fff;border:1px solid #e7dfd7;border-radius:16px;padding:15px;box-shadow:0 2px 8px #0000000a;min-width:0;display:flex;flex-direction:column;gap:10px}
-.piece-card.priority{border:2px solid #c66a22;box-shadow:0 3px 12px #c66a221c}
-.piece-card.overdue{border:2px solid #b83b35;box-shadow:0 3px 12px #b83b3518}
-.piece-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.piece-title{font-size:17px;font-weight:800;overflow-wrap:anywhere}.piece-meta{display:flex;flex-wrap:wrap;gap:5px}
-.stage-pill{font-size:12px;border-radius:999px;padding:4px 8px;background:#eee7e0;white-space:nowrap}.stage-pill.salting{background:#f4e9d3;color:#80501a}.stage-pill.drying{background:#e1eee7;color:#245b43}.stage-pill.done{background:#e8e8e8;color:#555}
-.reminder-banner{padding:10px 12px;border-radius:10px;font-weight:750;font-size:13px;line-height:1.4}.reminder-banner.today{background:#fff0c2;color:#713b00;border:1px solid #f0d27b}.reminder-banner.late{background:#fce4e4;color:#861515;border:1px solid #edb6b6}.reminder-banner.upcoming{background:#f1eee9;color:#62564c}.reminder-banner.target{background:#e2f2e7;color:#205b37;border:1px solid #b4ddc1}
-.metrics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mini-metric{background:#f8f5f1;border-radius:10px;padding:9px;min-width:0}.mini-metric span{display:block;color:#766e67;font-size:12px}.mini-metric strong{display:block;font-size:18px;overflow-wrap:anywhere}.progress-track{height:7px;border-radius:10px;background:#e9e2db;overflow:hidden}.progress-fill{height:100%;background:#2f6f58;border-radius:10px}.card-action{margin-top:auto}.reminder-list{display:grid;gap:8px}.reminder-item{padding:12px;border-radius:11px;border:1px solid #e7dfd7;background:#faf8f5;line-height:1.45}.reminder-item.today{background:#fff0c2;border-color:#f0d27b;color:#713b00}.reminder-item.late{background:#fce4e4;border-color:#edb6b6;color:#861515}.reminder-item.target{background:#e2f2e7;border-color:#b4ddc1;color:#205b37}.reminder-item.upcoming{background:#f7f4ef}.reminder-item small{color:inherit;opacity:.85}.dashboard-toolbar{display:flex;gap:12px;align-items:end}.dashboard-toolbar>div{flex:1;min-width:0}
-/* V6.11 — liste d'actions cliquables */
+/* En-tête */
+header{background:var(--espresso);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{margin:0;font-size:22px;line-height:1.2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header .version{font-size:12px;font-weight:600;color:#d9cfc5;background:#463d36;border-radius:999px;padding:3px 8px}
+.status-chip{flex:none;width:auto;min-height:44px;margin:0;padding:6px 12px;border-radius:999px;border:1px solid #5b5049;background:#3b332d;color:#f4efe9;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
+.status-chip.warn{background:var(--today-bg);color:var(--today-ink);border-color:var(--today-stroke)}
+.status-chip.bad{background:var(--late-bg);color:var(--late-ink);border-color:var(--late-stroke)}
+.status-chip:focus-visible{outline-color:#fff}
+
+main{max-width:1100px;margin:auto;padding:16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom))}
+.card{background:var(--surface);border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;margin-bottom:14px}
+.muted{color:var(--muted)}.danger{color:var(--danger-red)}.ok{color:var(--ok-green)}.hidden{display:none!important}
+.small{font-size:13px}
+
+/* Champs */
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 4px}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+input,select,textarea{width:100%;min-height:44px;padding:10px;border:1px solid var(--field-stroke);border-radius:9px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--danger-red);background:#fff8f7}
+.field-error{color:var(--late-ink);font-size:13px;font-weight:650;margin-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row>div{min-width:0}
+details.fold{border:1px solid var(--hairline);border-radius:12px;padding:0 14px;margin:16px 0;background:var(--surface-warm)}
+details.fold>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--muted);transition:transform .15s ease}
+details.fold[open]>summary::after{transform:rotate(90deg)}
+details.fold[open]{padding-bottom:14px}
+
+/* Boutons */
+button{width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:9px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;background:var(--walnut);color:#fff}
+button:hover{background:var(--walnut-deep)}
+button.secondary{background:var(--sand);color:var(--ink-soft)}button.secondary:hover{background:var(--sand-deep)}
+button.ghost{background:transparent;color:var(--walnut);border:1px solid var(--field-stroke)}button.ghost:hover{background:var(--surface-warm)}
+button.danger-btn{background:#fff;color:var(--late-ink);border:1px solid var(--late-stroke)}button.danger-btn:hover{background:var(--late-bg)}
+button.link{width:auto;min-height:44px;margin:0;padding:8px 4px;background:none;color:var(--walnut);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+button.link:hover{background:none;color:var(--espresso)}
+.actions{display:flex;gap:8px}.actions button{flex:1}
+
+/* Pastilles et badges */
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--sand);color:var(--ink-soft);font-size:12px;font-weight:600;vertical-align:middle}
+.stage-pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--sand);white-space:nowrap}
+.stage-pill.salting{background:var(--salting-bg);color:var(--salting-ink)}.stage-pill.drying{background:var(--drying-bg);color:var(--drying-ink)}.stage-pill.done{background:#e8e8e8;color:#4a4a4a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.chip{width:auto;min-height:40px;margin:0;padding:6px 14px;border-radius:999px;background:var(--sand);color:var(--ink-soft);font-size:14px;font-weight:650}
+.chip b{font-weight:800;margin-left:4px}
+.chip[aria-pressed="true"]{background:var(--espresso);color:#fff}
+
+/* Encarts (pleine bordure + teinte, sans filet latéral) */
+.notice{background:var(--notice-cream);border:1px solid var(--notice-stroke);padding:10px 12px;border-radius:10px;font-size:14px;margin:12px 0}
+.notify{background:var(--surface-warm);border:1px solid var(--hairline);padding:10px 12px;border-radius:10px;font-size:14px}
+.notify.ok{background:var(--target-bg);border-color:var(--target-stroke);color:var(--target-ink)}
+.notify.warn{background:var(--today-bg);border-color:var(--today-stroke);color:var(--today-ink)}
+.alert-banner{position:sticky;top:0;z-index:50;background:var(--late-bg);color:var(--late-ink);border-bottom:1px solid var(--late-stroke);padding:12px 16px;font-weight:650;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.alert-banner button{width:auto;margin:0;min-height:40px;background:var(--late-ink);color:#fff}
+
+/* Tableau de bord */
+.dash-grid{display:grid;gap:14px}
 .action-group-title{font-size:15px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
 .action-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
-.action-tile{display:flex;align-items:center;gap:10px;width:100%;margin:0;text-align:left;cursor:pointer;padding:12px;border-radius:11px;border:1px solid #e7dfd7;background:#faf8f5;color:#27231f;font-weight:400;line-height:1.45;transition:transform .1s ease,box-shadow .1s ease}
-.action-tile:hover,.action-tile:focus-visible{box-shadow:0 3px 10px #0000001a;transform:translateY(-1px);outline:none}
+.action-tile{display:flex;align-items:center;gap:10px;width:100%;margin:0;text-align:left;cursor:pointer;padding:12px;border-radius:11px;border:1px solid var(--hairline);background:var(--surface-warm);color:var(--ink);font-weight:400;line-height:1.45;transition:transform .12s cubic-bezier(.2,.8,.2,1),box-shadow .12s cubic-bezier(.2,.8,.2,1)}
+.action-tile:hover{box-shadow:0 3px 10px #0000001a;transform:translateY(-1px);background:var(--surface-warm)}
 .action-tile:active{transform:none}
 .action-tile .action-body{flex:1;min-width:0}.action-tile .action-label{font-size:11px;font-weight:850;letter-spacing:.04em;margin-bottom:3px}.action-tile .action-go{font-size:22px;opacity:.55;flex:none}
-.action-tile.today{background:#fff0c2;border-color:#f0d27b;color:#713b00}.action-tile.late{background:#fce4e4;border-color:#edb6b6;color:#861515}.action-tile.target{background:#e2f2e7;border-color:#b4ddc1;color:#205b37}.action-tile.upcoming{background:#f7f4ef}
-.action-tile small{color:inherit;opacity:.85}.action-empty{color:#766e67;font-size:14px}
-@media(max-width:900px){.dashboard-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){main{padding:10px}.card{padding:13px;border-radius:13px}header{padding:18px 14px}h1{font-size:22px}.tabs{gap:6px}.tabs button{padding:9px 11px;font-size:13px}.dashboard-cards{grid-template-columns:1fr;gap:10px}.dashboard-toolbar{display:grid;grid-template-columns:1fr;gap:0}.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric .big{font-size:21px}.actions{flex-direction:column}.actions button{width:100%}table{display:block;overflow-x:auto;white-space:nowrap;font-size:12px}canvas{height:210px}}
+.action-tile.today{background:var(--today-bg);border-color:var(--today-stroke);color:var(--today-ink)}.action-tile.late{background:var(--late-bg);border-color:var(--late-stroke);color:var(--late-ink)}.action-tile.target{background:var(--target-bg);border-color:var(--target-stroke);color:var(--target-ink)}
+.action-tile small{color:inherit;opacity:.85}.action-empty{color:var(--muted);font-size:14px}
 
+/* Lignes de pièces (liste compacte) */
+.piece-list{display:grid;gap:8px}
+.piece-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;margin:0;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--hairline);background:#fff;color:var(--ink);font-weight:400;cursor:pointer}
+.piece-row:hover{background:var(--surface-warm);box-shadow:0 2px 8px #00000012}
+.piece-row .pr-name{font-weight:800;font-size:16px;overflow-wrap:anywhere}
+.piece-row .pr-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.piece-row .pr-figure{text-align:right;font-weight:800;font-size:18px;white-space:nowrap}
+.piece-row .pr-figure small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.piece-row .pr-progress{grid-column:1/-1}
+.piece-row.today{border-color:var(--today-stroke)}.piece-row.late{border-color:var(--late-stroke)}.piece-row.target{border-color:var(--target-stroke)}
+.progress-track{height:7px;border-radius:10px;background:#e9e2db;overflow:hidden}.progress-fill{height:100%;background:var(--drying-green);border-radius:10px}
+.stars{color:#b7791f;letter-spacing:1px}
 
-.toast{
-  position:fixed;
-  left:50%;
-  bottom:24px;
-  transform:translate(-50%,20px);
-  background:#18352b;
-  color:#fff;
-  padding:12px 18px;
-  border-radius:12px;
-  box-shadow:0 8px 30px rgba(0,0,0,.22);
-  font-weight:700;
-  z-index:9999;
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .2s ease,transform .2s ease;
-  max-width:calc(100vw - 32px);
-  text-align:center;
+/* Fiche pièce */
+.sheet-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;background:var(--parchment);margin:-16px -16px 12px;padding:8px 12px;border-bottom:1px solid var(--hairline)}
+.sheet-head .back{width:auto;margin:0;padding:8px 12px;background:transparent;color:var(--walnut);font-weight:700}
+.sheet-head .back:hover{background:var(--sand)}
+.sheet-head .sh-title{margin:0;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.piece-title-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.piece-title-line h2{margin:0}
+.stage-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.metric{background:var(--metric-well);border-radius:12px;padding:12px;min-width:0}
+.metric .big{font-size:24px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.metric .muted{font-size:13px}
+.status-line{border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0;background:var(--surface-warm);border:1px solid var(--hairline)}
+.status-line.today{background:var(--today-bg);border-color:var(--today-stroke);color:var(--today-ink)}.status-line.late{background:var(--late-bg);border-color:var(--late-stroke);color:var(--late-ink)}.status-line.target{background:var(--target-bg);border-color:var(--target-stroke);color:var(--target-ink)}
+.moment{border:2px solid var(--walnut);border-radius:14px;padding:4px 14px 14px;margin:16px 0;background:#fff}
+.moment h3{margin-top:12px}
+.chart-wrap{position:relative;width:100%;height:220px}
+.chart-wrap canvas{width:100%;height:100%;display:block;border:1px solid var(--hairline);border-radius:10px;background:#fff}
+.target-legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.target-chip{font-size:12px;border:1px solid #ddd3c9;border-radius:16px;padding:4px 8px;background:var(--surface-warm)}
+.history{display:grid;gap:6px;margin-top:8px}
+.history-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;width:100%;margin:0;padding:10px 12px;border-radius:10px;border:1px solid var(--hairline);background:#fff;color:var(--ink);font-weight:400;text-align:left;font-size:15px}
+.history-row:hover{background:var(--surface-warm)}
+.history-row .h-stage{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.history-row .h-w{font-weight:800}
+.history-row .h-loss{color:var(--muted);min-width:56px;text-align:right}
+.history-row .h-edit{color:var(--walnut);font-size:13px}
+.result-card{border:1px solid var(--target-stroke);background:var(--target-bg);color:var(--target-ink);border-radius:14px;padding:14px;margin:12px 0}
+.result-card .rc-figs{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:18px;margin:6px 0}
+.result-card .rc-figs small{display:block;font-size:12px;font-weight:600;opacity:.85}
+.detail-list{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
+.detail-list dt{font-weight:700}.detail-list dd{margin:0;overflow-wrap:anywhere}
+.edit-panel{border:1px solid var(--field-stroke);border-radius:12px;padding:14px;margin:12px 0;background:#fcfaf8}
+.danger-zone{border:1px solid var(--late-stroke);border-radius:12px;padding:12px 14px;margin-top:18px;background:#fffafa}
+.danger-zone h4{margin:0 0 4px;color:var(--late-ink)}
+
+/* Recettes */
+.recipe{border:1px solid var(--hairline);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}.recipe h4{margin:0 0 6px;font-size:16px}
+
+/* Données */
+.data-status{font-size:15px;margin:0 0 6px}
+
+/* Barre d'onglets en bas (pouce) */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#fffdfb;border-top:1px solid var(--hairline);box-shadow:0 -2px 12px #0000000d}
+.tabbar button{margin:0;min-height:52px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--muted);font-size:12px;font-weight:650;border-radius:12px}
+.tabbar button .ti{font-size:20px;line-height:1}
+.tabbar button:hover{background:var(--surface-warm)}
+.tabbar button[aria-current="page"]{background:var(--sand);color:var(--espresso);font-weight:800}
+.tabbar button.new{background:var(--walnut);color:#fff}
+.tabbar button.new[aria-current="page"]{background:var(--espresso);color:#fff}
+.footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:8px 0 0}
+
+/* Dialogue */
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);color:var(--ink);box-shadow:0 12px 40px #0000004d}
+dialog::backdrop{background:#1f1a1699}
+dialog .dlg-body{padding:18px}
+dialog h2{margin-top:0}
+.rating{display:flex;gap:6px}
+.rating label{margin:0;flex:1;min-width:0}
+.rating input{position:absolute;opacity:0;width:1px;height:1px}
+.rating span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--field-stroke);border-radius:9px;font-size:18px;cursor:pointer;background:#fff}
+.rating input:checked+span{background:var(--today-bg);border-color:var(--today-stroke);color:var(--today-ink);font-weight:800}
+.rating input:focus-visible+span{outline:2px solid var(--espresso);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;min-height:44px;margin:6px 0}
+.check input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--walnut)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--toast-forest);color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.22);font-weight:700;z-index:9999;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);display:flex;align-items:center;gap:12px}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{width:auto;margin:0;min-height:36px;padding:6px 12px;background:#fff;color:var(--toast-forest)}
+
+@media(min-width:900px){
+  .dash-grid{grid-template-columns:3fr 2fr;align-items:start}
+  .tabbar{position:sticky;top:0;bottom:auto;max-width:1100px;margin:0 auto;padding:8px 16px;border:0;box-shadow:none;background:var(--parchment);grid-template-columns:repeat(4,auto);justify-content:start}
+  .tabbar button{flex-direction:row;gap:8px;min-height:44px;padding:8px 16px;font-size:15px}
+  .tabbar button .ti{font-size:17px}
+  main{padding-bottom:40px}
+  .toast{bottom:24px}
+  .sheet-head{top:60px}
 }
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.stage-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0}.metric{background:#f8f5f1;border-radius:12px;padding:12px}.metric .big{font-size:24px}.edit-panel{border:1px solid #d8d0c8;border-radius:12px;padding:14px;margin:12px 0;background:#fcfaf8}.target-legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.target-chip{font-size:12px;border:1px solid #ddd3c9;border-radius:16px;padding:4px 8px;background:#faf8f5}
+@media(max-width:600px){
+  main{padding:10px 10px calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom))}
+  .card{padding:13px;border-radius:13px}
+  .sheet-head{margin:-13px -13px 12px;border-radius:13px 13px 0 0}
+  header h1{font-size:19px}
+  .actions{flex-direction:column;gap:0}
+  .metric .big{font-size:21px}
+  .history-row{grid-template-columns:1fr auto auto;gap:2px 12px}
+  .history-row .h-stage{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<header><h1>🥩 Charcut' Tracker <span class="badge">V6.11</span></h1><p>Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs</p></header>
-<main>
-<div class="tabs">
-<button id="tabDash" class="active" onclick="showTab('dash')">📊 Tableau de bord</button>
-<button id="tabPieces" onclick="showTab('pieces')">🥩 Toutes les pièces</button>
-<button id="tabNew" onclick="showTab('new')">➕ Nouvelle pièce</button>
-<button id="tabRecipes" onclick="showTab('recipes')">🧂 Mes recettes</button>
-<button id="tabSafety" onclick="showTab('safety')">ℹ️ Sécurité</button>
-</div>
+<body>
+<div id="saveAlert" class="alert-banner hidden" role="alert"><span id="saveAlertText">⚠️ Sauvegarde impossible sur cet appareil.</span><button type="button" onclick="exportData()">Exporter maintenant</button></div>
+<div id="toast" class="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" class="hidden"></button></div>
+<header><h1>🥩 Charcut' Tracker <span class="version">V6.12</span></h1><button type="button" id="statusChip" class="status-chip" onclick="showTab('data')" aria-label="État des données et de la synchronisation">💾 Sur cet appareil</button></header>
 
+<nav class="tabbar" aria-label="Navigation principale">
+<button type="button" id="tabDash" onclick="showTab('dash')" aria-current="page"><span class="ti" aria-hidden="true">📊</span>Tableau</button>
+<button type="button" id="tabPieces" onclick="showTab('pieces')"><span class="ti" aria-hidden="true">🥩</span>Pièces</button>
+<button type="button" id="tabRecipes" onclick="showTab('recipes')"><span class="ti" aria-hidden="true">🧂</span>Recettes</button>
+<button type="button" id="tabNew" class="new" onclick="showTab('new')"><span class="ti" aria-hidden="true">➕</span>Nouvelle</button>
+</nav>
+
+<main>
 <section id="dash">
-<div class="card"><h2>✅ Actions</h2><div id="reminderSummary" class="notify ok">Aucune action en attente.</div>
-<h3 class="action-group-title">🔔 À faire <span id="actionsTodoCount" class="badge">0</span></h3><div id="actionsTodo" class="action-list"></div>
-<h3 class="action-group-title">⏳ En cours <span id="actionsOngoingCount" class="badge">0</span></h3><div id="actionsOngoing" class="action-list"></div>
-<div class="muted" style="margin-top:10px">Touche une action pour ouvrir la fiche de la pièce. Les échéances sont calculées localement à chaque ouverture : si tu n'ouvres pas l'application pendant quelques jours, celles qui sont dépassées apparaissent <b>en retard</b> à ton retour.</div></div>
-<div class="card"><h2>Mes pièces <span id="pieceCount" class="badge">0</span></h2>
-<div class="grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px">
-<div class="notice"><b id="statActive">0</b><br><span class="muted">En cours</span></div>
-<div class="notice"><b id="statSalting">0</b><br><span class="muted">Salaison</span></div>
-<div class="notice"><b id="statDrying">0</b><br><span class="muted">Séchage</span></div>
-<div class="notice"><b id="statDone">0</b><br><span class="muted">Terminées</span></div>
+<div class="dash-grid">
+<div class="card"><h2>✅ À faire <span id="actionsTodoCount" class="badge">0</span></h2>
+<div id="reminderSummary" class="notify ok" role="status">Aucune action en attente.</div>
+<div id="actionsTodo" class="action-list" style="margin-top:10px"></div>
+<p class="muted small" style="margin:12px 0 0">Touche une action pour ouvrir la fiche. Les échéances sont recalculées à chaque ouverture : celles dépassées pendant ton absence apparaissent <b>en retard</b>.</p></div>
+<div class="card"><h2>📅 À venir <span id="actionsOngoingCount" class="badge">0</span></h2>
+<div id="actionsOngoing" class="piece-list"></div>
+<button type="button" class="link" onclick="showTab('pieces')" id="allPiecesLink">Voir toutes les pièces</button></div>
 </div>
-<div class="row">
-<div><label>Rechercher une pièce</label><input id="pieceSearch" placeholder="Nom, type..." oninput="render()"></div>
-<div><label>Filtrer</label><select id="pieceFilter" onchange="render()"><option value="active">En cours</option><option value="salting">🧂 Salaison</option><option value="drying">🌬️ Séchage</option><option value="all">Toutes</option><option value="done">✅ Terminées</option></select></div>
-</div>
-<div id="dashboard" class="muted">Aucune pièce enregistrée.</div>
-<div class="notice" style="margin-top:12px">💾 <b>Les données sont conservées dans le navigateur de cet appareil</b> et, si tu es connecté ci-dessous, synchronisées avec tes autres appareils. L'export reste utile comme sauvegarde externe.</div>
-<div class="card" id="syncCard" style="margin-top:12px;box-shadow:none;border:1px solid #e6ded5"><h3 style="margin-top:0">🔄 Synchronisation entre appareils</h3>
-<div id="syncLoggedOut"><p class="muted" style="margin-top:0">Connecte-toi avec le même compte sur ton téléphone, ta tablette ou ton ordinateur pour y retrouver les mêmes pièces et recettes. Tes données actuelles sont conservées et fusionnées.</p>
-<div class="row"><div><label>Email</label><input id="syncLoginEmail" type="email" autocomplete="email"></div><div><label>Mot de passe</label><input id="syncLoginPassword" type="password" autocomplete="current-password"></div></div>
-<div class="actions"><button onclick="CharcutSync.login(false)">Se connecter</button><button class="secondary" onclick="CharcutSync.login(true)">Créer un compte</button></div>
-<div id="syncLoginMsg" class="muted" style="margin-top:8px"></div></div>
-<div id="syncLoggedIn" class="hidden"><p style="margin-top:0">Connecté : <b id="syncEmail"></b></p><div id="syncStatus" class="muted">—</div>
-<div class="actions"><button class="secondary" onclick="CharcutSync.sync()">Synchroniser maintenant</button><button class="secondary" onclick="CharcutSync.fullResync()">Tout resynchroniser</button><button class="secondary" onclick="CharcutSync.logout()">Se déconnecter</button></div></div>
-</div>
-<div class="actions"><button class="secondary" onclick="exportData()">Exporter les données</button><button class="secondary" onclick="document.getElementById('importFile').click()">Importer</button></div>
-<input id="importFile" type="file" accept=".json" class="hidden" onchange="importData(event)"></div>
+<div class="footer-links"><button type="button" class="link" onclick="showTab('data')">💾 Données et sauvegarde</button><button type="button" class="link" onclick="showTab('safety')">ℹ️ Sécurité et protocoles</button></div>
 </section>
 
 <section id="pieces" class="hidden">
 <div class="card">
-  <div class="actions">
-    <button class="secondary" onclick="showTab('dash')">← Retour au tableau de bord</button>
-    <button onclick="showTab('new')">➕ Nouvelle pièce</button>
+  <h2>🥩 Mes pièces <span id="pieceCount" class="badge">0</span></h2>
+  <div class="chips" role="group" aria-label="Filtrer les pièces">
+    <button type="button" class="chip" data-filter="active" aria-pressed="true" onclick="setFilter('active')">En cours<b id="statActive">0</b></button>
+    <button type="button" class="chip" data-filter="salting" aria-pressed="false" onclick="setFilter('salting')">🧂 Salaison<b id="statSalting">0</b></button>
+    <button type="button" class="chip" data-filter="drying" aria-pressed="false" onclick="setFilter('drying')">🌬️ Séchage<b id="statDrying">0</b></button>
+    <button type="button" class="chip" data-filter="done" aria-pressed="false" onclick="setFilter('done')">✅ Terminées<b id="statDone">0</b></button>
+    <button type="button" class="chip" data-filter="all" aria-pressed="false" onclick="setFilter('all')">Toutes</button>
   </div>
-  <h2>🥩 Toutes les pièces</h2>
-  <p class="muted">Retrouve ici les pièces en cours et les pièces terminées.</p>
-  <div id="allPieces" class="muted">Aucune pièce enregistrée.</div>
+  <div id="searchBox" class="hidden"><label for="pieceSearch">Rechercher une pièce</label><input id="pieceSearch" type="search" placeholder="Nom, type…" oninput="renderAllPieces()"></div>
+  <div id="allPieces" class="piece-list" style="margin-top:10px"></div>
 </div>
 </section>
 
 <section id="detail" class="hidden"></section>
 
 <section id="new" class="hidden">
-<div class="card"><h2>Nouvelle pièce</h2>
-<div class="row"><div><label>Nom</label><input id="name" placeholder="Coppa #01"></div><div><label>Type</label><select id="type"><option>Magret</option><option>Coppa</option><option>Filet mignon</option><option>Bœuf</option><option>Autre</option></select></div></div>
-<div class="row"><div><label>Poids initial (g)</label><input id="weight" type="number" min="1"></div><div><label>Date de départ</label><input id="date" type="date"></div></div>
-
-<div class="card" style="margin:14px 0 0">
-<h3>🧂 Protocole de salaison</h3>
+<div class="card"><h2>➕ Nouvelle pièce</h2>
+<label for="recipe">Partir d'une recette (optionnel)</label><select id="recipe" onchange="applyRecipeToForm()"></select>
+<div class="row"><div><label for="name">Nom</label><input id="name" placeholder="Magret #01" autocomplete="off"></div><div><label for="type">Type</label><select id="type" onchange="onTypeChange()"><option>Magret</option><option>Coppa</option><option>Filet mignon</option><option>Bœuf</option><option>Autre</option></select></div></div>
+<div class="row"><div><label for="weight">Poids initial (g)</label><input id="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 1800"></div><div><label for="date">Date de mise en sel</label><input id="date" type="date"></div></div>
+<div class="row"><div><label for="duration">Durée de salaison (jours)</label><input id="duration" type="text" inputmode="numeric" placeholder="Ex. 10" oninput="syncDurationDeadline('duration')"></div><div><label for="deadline">Sortie prévue</label><input id="deadline" type="date" oninput="syncDurationDeadline('deadline')"></div></div>
+<p class="hint">La durée et la date de sortie se calculent l'une l'autre.</p>
+<details class="fold" id="protoFold"><summary>🧂 Protocole et objectifs (optionnel)</summary>
 <div class="row">
-  <div><label>Méthode</label><select id="method"><option>Sous vide</option><option>Salaison sèche / enfouissement</option><option>Autre</option></select></div>
-  <div><label>Épaisseur maximale (cm)</label><input id="saltThickness" type="number" min="0" step=".1" placeholder="Ex. 5"></div>
+  <div><label for="method">Méthode</label><select id="method"><option>Sous vide</option><option>Salaison sèche / enfouissement</option><option>Autre</option></select></div>
+  <div><label for="saltThickness">Épaisseur max (cm)</label><input id="saltThickness" type="text" inputmode="decimal" placeholder="Ex. 5"></div>
 </div>
-<div class="notice">
-  <b>🧮 Calcul de salaison</b><br>
-  Utilise ton calculateur habituel puis reporte ici le résultat du protocole retenu.
-  <br><a href="https://frenchsmoker.fr/" target="_blank" rel="noopener">→ Ouvrir les calculateurs French Smoker</a>
+<label for="saltProtocol">Protocole retenu</label>
+<textarea id="saltProtocol" rows="4" placeholder="Durée calculée, quantités, saumure, source, observations…"></textarea>
+<p class="hint">Calcule ta salaison avec ton outil habituel, par exemple les <a href="https://frenchsmoker.fr/" target="_blank" rel="noopener">calculateurs French Smoker</a>, puis note le résultat ici.</p>
+<div class="row"><div><label for="dryTarget">Objectif de perte au séchage (%)</label><input id="dryTarget" type="text" inputmode="decimal" placeholder="Ex. 30"></div><div><label for="weighInterval">Pesée tous les (jours)</label><input id="weighInterval" type="text" inputmode="numeric" value="7"></div></div>
+<label for="notes">Notes</label><textarea id="notes" placeholder="Observations…"></textarea>
+</details>
+<p class="hint">L'objectif de perte sert au suivi : ce n'est pas une validation sanitaire.</p>
+<div class="actions"><button type="button" onclick="addPiece()">💾 Enregistrer la pièce</button><button type="button" class="secondary" onclick="clearNewForm()">Vider le formulaire</button></div>
 </div>
-<label>Résultat / protocole retenu</label>
-<textarea id="saltProtocol" rows="4" placeholder="Durée calculée, quantités utilisées, composition de la saumure, source, observations…"></textarea>
-<div class="row">
-  <div><label>Durée prévue (jours)</label><input id="duration" type="number" min="1" placeholder="Ex. 10"></div>
-  <div><label>Deadline / date de fin</label><input id="deadline" type="date"></div>
-</div>
-<div class="notice">Tu peux saisir soit une durée, soit directement une deadline. Si tu saisis les deux, la deadline calculée depuis la durée est proposée.</div>
-</div>
-
-<div class="row"><div><label>Rappel de pesée (jours)</label><input id="weighInterval" type="number" min="1" value="7" placeholder="Ex. 7"></div><div><label>Première pesée prévue</label><input id="firstWeighDate" type="date"></div></div>
-<label>Objectif de séchage (% de perte après salaison)</label><input id="dryTarget" type="number" min="0" max="99" step=".1" placeholder="Ex. 30">
-<label>Notes générales</label><textarea id="notes" placeholder="Observations ou informations complémentaires…"></textarea>
-<div class="notice">L'objectif de perte est un indicateur de suivi, pas une validation sanitaire à lui seul.</div>
-<div class="notify ok">💾 En appuyant sur « Enregistrer la pièce », la pièce et ses informations sont immédiatement enregistrées dans les données locales de l'application.</div>
-<button onclick="addPiece()">💾 Enregistrer la pièce</button></div>
 </section>
 
-<section id="recipes" class="hidden"><div class="card"><h2>Mes recettes</h2><p class="muted">Enregistre ici tes recettes d'assaisonnement. Les quantités peuvent être exprimées en g/kg de viande pour être recalculées.</p>
-<div class="row"><div><label>Nom</label><input id="rname" placeholder="Magret au poivre"></div><div><label>Type</label><input id="rtype" placeholder="Magret / Coppa..."></div></div>
-<label>Ingrédients et quantités</label><textarea id="ring" placeholder="Sel : ... g/kg&#10;Sucre : ... g/kg&#10;Poivre : ... g/kg&#10;Cognac : ..."></textarea>
-<label>Notes / source</label><textarea id="rnotes" placeholder="Source de la recette ou remarques"></textarea>
-<button onclick="addRecipe()">Enregistrer la recette</button><div id="recipeList"></div></div></section>
+<section id="recipes" class="hidden"><div class="card"><h2>🧂 Mes recettes</h2><p class="muted">Tes recettes servent de point de départ aux prochaines pièces. Les quantités peuvent être notées en g/kg de viande.</p>
+<div id="recipeList"></div>
+<details class="fold" id="recipeFold"><summary>➕ Ajouter une recette</summary>
+<div class="row"><div><label for="rname">Nom</label><input id="rname" placeholder="Magret au poivre"></div><div><label for="rtype">Type</label><select id="rtype"><option>Magret</option><option>Coppa</option><option>Filet mignon</option><option>Bœuf</option><option>Autre</option></select></div></div>
+<label for="ring">Ingrédients et quantités</label><textarea id="ring" placeholder="Sel : … g/kg&#10;Sucre : … g/kg&#10;Poivre : … g/kg"></textarea>
+<div class="row"><div><label for="rmethod">Méthode</label><select id="rmethod"><option value="">—</option><option>Sous vide</option><option>Salaison sèche / enfouissement</option><option>Autre</option></select></div><div><label for="rduration">Durée de salaison (jours)</label><input id="rduration" type="text" inputmode="numeric"></div></div>
+<div class="row"><div><label for="rdry">Objectif de perte (%)</label><input id="rdry" type="text" inputmode="decimal"></div><div><label for="rinterval">Pesée tous les (jours)</label><input id="rinterval" type="text" inputmode="numeric"></div></div>
+<label for="rprotocol">Protocole</label><textarea id="rprotocol" rows="3"></textarea>
+<label for="rnotes">Notes / source</label><textarea id="rnotes" placeholder="Source de la recette ou remarques"></textarea>
+<button type="button" onclick="addRecipe()">💾 Enregistrer la recette</button></details>
+</div></section>
 
-<section id="safety" class="hidden"><div class="card"><h2>🛡️ Sécurité & protocoles</h2>
+<section id="data" class="hidden">
+<div class="card"><h2>💾 Données et sauvegarde</h2>
+<p class="data-status" id="dataStatus">—</p>
+<p class="muted small" id="exportStatus">—</p>
+<p class="muted small">Tes données sont enregistrées sur cet appareil et, si tu es connecté, synchronisées avec tes autres appareils. Un export régulier garde une copie hors de l'app.</p>
+<div class="actions"><button type="button" onclick="exportData()">📤 Exporter les données</button><button type="button" class="secondary" onclick="document.getElementById('importFile').click()">📥 Importer un fichier</button></div>
+<input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+</div>
+<div class="card" id="syncCard"><h2>🔄 Synchronisation entre appareils</h2>
+<div id="syncLoggedOut"><p class="muted" style="margin-top:0">Connecte-toi avec le même compte sur ton téléphone, ta tablette ou ton ordinateur pour retrouver les mêmes pièces et recettes. Tes données actuelles sont conservées et fusionnées.</p>
+<div class="row"><div><label for="syncLoginEmail">Email</label><input id="syncLoginEmail" type="email" autocomplete="email"></div><div><label for="syncLoginPassword">Mot de passe</label><input id="syncLoginPassword" type="password" autocomplete="current-password"></div></div>
+<div class="actions"><button type="button" onclick="CharcutSync.login(false)">Se connecter</button><button type="button" class="secondary" onclick="CharcutSync.login(true)">Créer un compte</button></div>
+<div id="syncLoginMsg" class="muted" style="margin-top:8px" role="status" aria-live="polite"></div></div>
+<div id="syncLoggedIn" class="hidden"><p style="margin-top:0">Connecté : <b id="syncEmail"></b></p><div id="syncStatus" role="status" aria-live="polite">—</div>
+<button type="button" onclick="CharcutSync.sync()">🔄 Synchroniser maintenant</button>
+<details class="fold"><summary>Options avancées</summary>
+<p class="muted small">« Tout resynchroniser » relit toutes les données du serveur et les fusionne avec celles de cet appareil.</p>
+<div class="actions"><button type="button" class="secondary" onclick="CharcutSync.fullResync()">Tout resynchroniser</button><button type="button" class="secondary" onclick="CharcutSync.logout()">Se déconnecter</button></div></details></div>
+</div>
+</section>
+
+<section id="safety" class="hidden"><div class="card"><h2>🛡️ Sécurité et protocoles</h2>
 <div class="notice"><b>Important :</b> l'application ne certifie pas qu'une viande séchée est sûre à consommer. Pour les quantités de sel, sels nitrités/nitrates, températures, humidité, durées et autres paramètres critiques, utilise un protocole fiable et vérifie sa source.</div>
 <p>Le Ministère de l'Agriculture rappelle que les produits de salaison peuvent présenter des risques microbiologiques et que les nitrites/nitrates ont notamment un rôle dans la maîtrise de certains dangers.</p>
 <p>Pour les bonnes pratiques générales à domicile, consulte les recommandations officielles du Ministère de l'Agriculture.</p>
@@ -163,538 +304,859 @@ canvas{width:100%;height:220px;border:1px solid #eee;border-radius:10px}.tabs{di
 <p><a href="https://agriculture.gouv.fr/nitrites-nitrates-et-alimentation-questions-et-reponses" target="_blank" rel="noopener">→ Nitrites/nitrates : informations officielles</a></p>
 </div></section>
 </main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle"><form method="dialog" class="dlg-body" id="dlgForm" novalidate></form></dialog>
 <script>
 let pieces=[];
 let recipes=[];
+const TYPES=['Magret','Coppa','Filet mignon','Bœuf','Autre'];
+const METHODS=['Sous vide','Salaison sèche / enfouissement','Autre'];
+const $=id=>document.getElementById(id);
 
+/* ---------- Dates et nombres ---------- */
+function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+function addDays(dateStr,days){
+  if(!dateStr||days===null||days===undefined||!Number.isFinite(Number(days)))return null;
+  const d=new Date(dateStr+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+Number(days));return d.toISOString().slice(0,10);
+}
+function formatDate(d){if(!d)return '—';return new Date(d+'T00:00:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC'})}
+function shortDate(d){if(!d)return '';return new Date(d+'T00:00:00Z').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',timeZone:'UTC'})}
+function daysBetween(a,b){if(!a||!b)return null;return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/86400000);}
+function rel(d){const n=daysBetween(today(),d);if(n===null)return '—';if(n===0)return 'aujourd’hui';if(n===1)return 'demain';if(n===-1)return 'hier';return n>0?`dans ${n} j`:`il y a ${-n} j`;}
+function num(v){if(v===null||v===undefined)return NaN;const s=String(v).trim().replace(/[\s  ]/g,'').replace(',','.');return s===''?NaN:Number(s);}
+function fmtW(w){const n=Number(w);if(!Number.isFinite(n))return '—';return n.toLocaleString('fr-FR',{maximumFractionDigits:1})+' g';}
+function fmtPct(x){if(x===null||x===undefined||!Number.isFinite(Number(x)))return '—';return Number(x).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stars(n){n=Number(n)||0;return n?'★'.repeat(n)+'☆'.repeat(5-n):'';}
+
+/* ---------- Stockage (localStorage + IndexedDB) ---------- */
 function readLocalArray(key){
-  try{
-    const raw=localStorage.getItem(key);
-    const parsed=raw?JSON.parse(raw):[];
-    return Array.isArray(parsed)?parsed:[];
-  }catch(e){return [];}
+  try{const raw=localStorage.getItem(key);const parsed=raw?JSON.parse(raw):[];return Array.isArray(parsed)?parsed:[];}catch(e){return [];}
 }
 function openStorageDB(){
   return new Promise((resolve,reject)=>{
     if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponible'));return;}
     const req=indexedDB.open('charcutTrackerDB',1);
     req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('state'))req.result.createObjectStore('state');};
-    req.onsuccess=()=>resolve(req.result);
-    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
   });
 }
 function idbGetState(){
   return openStorageDB().then(db=>new Promise((resolve,reject)=>{
     const tx=db.transaction('state','readonly'),req=tx.objectStore('state').get('main');
-    req.onsuccess=()=>resolve(req.result||null); req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
   }));
 }
-function idbPutState(){
+function idbPutState(at){
   return openStorageDB().then(db=>new Promise((resolve,reject)=>{
     const tx=db.transaction('state','readwrite');
-    tx.objectStore('state').put({pieces:structuredClone(pieces),recipes:structuredClone(recipes),savedAt:Date.now()},'main');
-    tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error);
+    tx.objectStore('state').put({pieces:structuredClone(pieces),recipes:structuredClone(recipes),savedAt:at||Date.now()},'main');
+    tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Transaction annulée'));
   }));
 }
-async function initStorage(){
-  // V6.9 : ne jamais remplacer une sauvegarde IndexedDB non vide par des tableaux vides.
-  const rawPieces=localStorage.getItem('charcutPieces');
-  const rawRecipes=localStorage.getItem('charcutRecipes');
-  const lp=readLocalArray('charcutPieces'), lr=readLocalArray('charcutRecipes');
-  let backup=null; try{backup=await idbGetState();}catch(e){console.warn('Lecture IndexedDB impossible',e);}
-  const localHasData=lp.length>0 || lr.length>0;
-  const backupPieces=backup && Array.isArray(backup.pieces)?backup.pieces:[];
-  const backupRecipes=backup && Array.isArray(backup.recipes)?backup.recipes:[];
-  const backupHasData=backupPieces.length>0 || backupRecipes.length>0;
-  if(localHasData){
-    pieces=lp; recipes=lr;
-    try{await idbPutState();}catch(e){console.warn('Sauvegarde IndexedDB impossible',e);}
-  }else if(backupHasData){
-    pieces=backupPieces; recipes=backupRecipes;
-    try{
-      localStorage.setItem('charcutPieces',JSON.stringify(pieces));
-      localStorage.setItem('charcutRecipes',JSON.stringify(recipes));
-    }catch(e){console.warn('Restauration localStorage impossible',e);}
-  }else{
-    // Aucun contenu trouvé : démarrer vide, mais ne rien écrire en IndexedDB
-    // tant qu'une première donnée n'a pas été créée par l'utilisateur.
-    pieces=[]; recipes=[];
-    if(rawPieces===null && rawRecipes===null) console.info('Aucune donnée locale existante.');
-  }
-  pieces=pieces.map(normalizePiece);
-  render();renderRecipes();populateRecipes();
-}
-const $=id=>document.getElementById(id);
-const today=()=>new Date().toISOString().slice(0,10);
-
-function addDays(dateStr,days){
-  if(!dateStr||days===null||days===undefined)return null;
-  let d=new Date(dateStr+'T00:00:00Z');
-  d.setUTCDate(d.getUTCDate()+Number(days));
-  return d.toISOString().slice(0,10);
-}
-function formatDate(d){if(!d)return '—';return new Date(d+'T00:00:00Z').toLocaleDateString('fr-FR')}
-function daysBetween(a,b){
-  if(!a||!b)return null;
-  let x=new Date(a+'T00:00:00Z'),y=new Date(b+'T00:00:00Z');
-  return Math.round((y-x)/86400000);
-}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-let toastTimer=null;
-function showToast(message){
-  const el=$('toast');
-  if(!el)return;
-  el.textContent=message;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
-}
-function save(message){
+/* V6.12 : chaque enregistrement renvoie son vrai résultat.
+   - localStorage complet si possible ; sinon une copie sans photos (les photos restent dans IndexedDB).
+   - Au démarrage, la copie la plus récente (savedAt) est utilisée. */
+let saveState={ok:true,photosAtRisk:false};
+async function persistAll(){
+  const at=Date.now();let ls='fail',idb=false;
   try{
     localStorage.setItem('charcutPieces',JSON.stringify(pieces));
     localStorage.setItem('charcutRecipes',JSON.stringify(recipes));
-  }catch(e){console.warn('localStorage indisponible',e);}
-  idbPutState().catch(e=>console.warn('IndexedDB indisponible',e));
-  try{window.CharcutSync&&CharcutSync.onLocalSave();}catch(e){console.warn('Synchro',e);}
-  render();renderRecipes();populateRecipes();
-  if(message)showToast(message);
-  setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),40);
+    localStorage.removeItem('charcutLite');localStorage.removeItem('charcutLsStale');
+    localStorage.setItem('charcutSavedAt',String(at));ls='full';
+  }catch(e){
+    try{
+      localStorage.setItem('charcutPieces',JSON.stringify(pieces.map(p=>p.finalPhoto?{...p,finalPhoto:null,photoInIdb:true}:p)));
+      localStorage.setItem('charcutRecipes',JSON.stringify(recipes));
+      localStorage.setItem('charcutLite','1');localStorage.removeItem('charcutLsStale');
+      localStorage.setItem('charcutSavedAt',String(at));ls='lite';
+    }catch(e2){
+      console.warn('localStorage plein',e2);
+      try{localStorage.removeItem('charcutSavedAt');localStorage.setItem('charcutLsStale','1');}catch(e3){}
+    }
+  }
+  try{await idbPutState(at);idb=true;}catch(e){console.warn('IndexedDB indisponible',e);}
+  saveState={ok:idb||ls!=='fail',photosAtRisk:!idb&&ls==='lite',ls,idb};
+  if(saveState.ok&&!saveState.photosAtRisk)$('saveAlert').classList.add('hidden');
+  else{
+    $('saveAlertText').textContent=saveState.photosAtRisk?'⚠️ Les photos n’ont pas pu être sauvegardées sur cet appareil. Exporte tes données pour ne rien perdre.':'⚠️ Sauvegarde impossible sur cet appareil : ta dernière modification n’est pas enregistrée. Exporte tes données maintenant.';
+    $('saveAlert').classList.remove('hidden');
+  }
+  renderDataStatus();
+  return saveState;
 }
+async function initStorage(){
+  const lp=readLocalArray('charcutPieces'),lr=readLocalArray('charcutRecipes');
+  const lsAt=Number(localStorage.getItem('charcutSavedAt'))||0;
+  const lsStale=localStorage.getItem('charcutLsStale')==='1';
+  const lite=localStorage.getItem('charcutLite')==='1';
+  let backup=null;try{backup=await idbGetState();}catch(e){console.warn('Lecture IndexedDB impossible',e);}
+  const bp=backup&&Array.isArray(backup.pieces)?backup.pieces:[],br=backup&&Array.isArray(backup.recipes)?backup.recipes:[];
+  const bAt=Number(backup&&backup.savedAt)||0;
+  const localHas=lp.length>0||lr.length>0,backupHas=bp.length>0||br.length>0;
+  // Ne jamais remplacer une sauvegarde non vide par des tableaux vides ; préférer la copie la plus récente.
+  const useBackup=backupHas&&(!localHas||lsStale||(lsAt>0&&bAt>lsAt));
+  if(useBackup){pieces=bp;recipes=br;}
+  else{
+    pieces=lp;recipes=lr;
+    // Copie locale sans date d'enregistrement (ancienne version) : on ajoute ce que seule la sauvegarde IndexedDB contient.
+    if(!lsAt&&backupHas){
+      const ip=new Set(pieces.map(p=>String(p.id))),ir=new Set(recipes.map(r=>String(r.id)));
+      bp.forEach(p=>{if(!ip.has(String(p.id)))pieces.push(p);});br.forEach(r=>{if(!ir.has(String(r.id)))recipes.push(r);});
+      pieces.sort((a,b)=>Number(b.id)-Number(a.id));
+    }
+    if(lite&&backupHas){
+      const photos=new Map(bp.filter(p=>p.finalPhoto).map(p=>[String(p.id),p.finalPhoto]));
+      pieces.forEach(p=>{if(p.photoInIdb&&!p.finalPhoto&&photos.has(String(p.id)))p.finalPhoto=photos.get(String(p.id));});
+    }
+  }
+  pieces.forEach(p=>{delete p.photoInIdb;});
+  pieces=pieces.map(normalizePiece);
+  if(localHas||backupHas)await persistAll();
+  renderAll();
+}
+function save(message,opts){
+  const pr=persistAll().then(r=>{if(r.ok&&!r.photosAtRisk&&message)showToast(message,opts);return r;});
+  try{window.CharcutSync&&CharcutSync.onLocalSave();}catch(e){console.warn('Synchro',e);}
+  renderAll();
+  return pr;
+}
+
+/* ---------- Retours visuels : toast, dialogue, erreurs de champ ---------- */
+let toastTimer=null,toastCurrent=null;
+function showToast(message,opts={}){
+  const el=$('toast'),btn=$('toastAction');
+  if(toastCurrent&&toastCurrent.onExpire){const prev=toastCurrent;toastCurrent=null;prev.onExpire();}
+  toastCurrent=opts;
+  $('toastText').textContent=message;
+  if(opts.action){
+    btn.textContent=opts.action;btn.classList.remove('hidden');
+    btn.onclick=()=>{const cur=toastCurrent;toastCurrent=null;clearTimeout(toastTimer);el.classList.remove('show');cur&&cur.onAction&&cur.onAction();};
+  }else{btn.classList.add('hidden');btn.onclick=null;}
+  el.classList.add('show');clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{el.classList.remove('show');const cur=toastCurrent;toastCurrent=null;cur&&cur.onExpire&&cur.onExpire();},opts.duration||(opts.action?10000:4000));
+}
+function openDialog(html,{onSubmit,init}={}){
+  const dlg=$('dlg'),form=$('dlgForm');
+  if(dlg.open)dlg.close();
+  form.innerHTML=html;
+  return new Promise(resolve=>{
+    let done=false;const finish=v=>{if(done)return;done=true;if(dlg.open)dlg.close();resolve(v);};
+    form.onsubmit=e=>{e.preventDefault();const r=onSubmit?onSubmit(form,e.submitter):true;if(r===false||r===undefined)return;finish(r);};
+    form.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>finish(null));
+    dlg.oncancel=()=>finish(null);dlg.onclose=()=>finish(null);
+    dlg.showModal();
+    if(init)init(form);else{const f=form.querySelector('input,textarea,select');f&&f.focus();}
+  });
+}
+window.askConfirm=function({title,text,ok='Confirmer',cancel='Annuler',danger=false}){
+  return openDialog(`<h2 id="dlgTitle">${esc(title)}</h2><p>${esc(text)}</p><div class="actions"><button type="submit" class="${danger?'danger-btn':''}">${esc(ok)}</button><button type="button" class="secondary" data-cancel>${esc(cancel)}</button></div>`,{onSubmit:()=>true,init:f=>f.querySelector('[data-cancel]').focus()});
+};
+function clearFieldError(id){
+  const el=$(id);const err=$(id+'-err');if(err)err.remove();
+  if(el){el.removeAttribute('aria-invalid');if(el.getAttribute('aria-describedby')===id+'-err')el.removeAttribute('aria-describedby');}
+}
+function fieldError(id,msg){
+  const el=$(id);if(!el){showToast('⚠️ '+msg);return false;}
+  clearFieldError(id);
+  const fold=el.closest('details');if(fold)fold.open=true;
+  const d=document.createElement('div');d.className='field-error';d.id=id+'-err';d.textContent=msg;
+  el.insertAdjacentElement('afterend',d);el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',d.id);
+  el.focus();el.scrollIntoView({block:'center'});
+  el.addEventListener('input',()=>clearFieldError(id),{once:true});
+  return false;
+}
+function clearErrors(root){
+  if(!root)return;
+  root.querySelectorAll('.field-error').forEach(e=>e.remove());
+  root.querySelectorAll('[aria-invalid]').forEach(e=>{e.removeAttribute('aria-invalid');e.removeAttribute('aria-describedby');});
+}
+
+/* ---------- Modèle ---------- */
 function normalizePiece(p){
   p.saltThickness=p.saltThickness||null;
   p.saltProtocol=p.saltProtocol||'';
   p.recipeId=p.recipeId||null;
   p.season=p.season||'';
   p.weighings=Array.isArray(p.weighings)&&p.weighings.length?p.weighings:[{date:p.date||today(),weight:Number(p.weight)||0}];
+  p.weighings.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   p.weighIntervalDays=Math.max(1,Number(p.weighIntervalDays)||7);
   p.notificationLog=p.notificationLog||{};
   p.finalPhoto=p.finalPhoto||null;
-  if(!p.nextWeighingDate)p.nextWeighingDate=addDays(p.weighings.at(-1)?.date||p.date,p.weighIntervalDays);
+  if(!p.nextWeighingDate&&!p.completed)p.nextWeighingDate=addDays(p.weighings.at(-1)?.date||p.date,p.weighIntervalDays);
   if(p.dryingStarted===undefined)p.dryingStarted=!!p.dryingStartWeight;
-  if(p.dryingStarted && !p.dryingStartWeight && p.weighings.length>1) p.dryingStartWeight=Number(p.weighings[1].weight)||null;
-  if(p.dryingStarted && !p.dryingStartDate && p.weighings.length>1) p.dryingStartDate=p.weighings[1].date||null;
+  if(p.dryingStarted&&!p.dryingStartWeight&&p.weighings.length>1)p.dryingStartWeight=Number(p.weighings[1].weight)||null;
+  if(p.dryingStarted&&!p.dryingStartDate&&p.weighings.length>1)p.dryingStartDate=p.weighings[1].date||null;
   p.completed=!!p.completed;
   return p;
 }
-pieces=pieces.map(normalizePiece);
-
-$('date').value=today();
-$('firstWeighDate').value='';
-
-function reminderItems(){
-  const now=today(),items=[];
-  for(const p of pieces){
-    normalizePiece(p);
-    if(p.completed)continue;
-    if(p.dryingStarted){
-      const targetW=p.dryingStartWeight&&p.dryTarget?p.dryingStartWeight*(1-p.dryTarget/100):null;
-      const current=p.weighings.at(-1)?.weight;
-      const loss=(p.dryingStartWeight&&current)?pct(p,current):0;
-      if(targetW&&loss>=p.dryTarget){
-        items.push({p,date:now,type:'target',priority:0,html:`<b>${esc(p.name)}</b> — 🎯 objectif de séchage atteint<br><small class="muted">Tu peux terminer la pièce${p.finalPhoto?' et la photo finale est enregistrée':' ou ajouter une photo finale'}.</small>`});
-      }else if(p.nextWeighingDate){
-        const late=daysBetween(p.nextWeighingDate,now);
-        items.push({p,date:p.nextWeighingDate,type:'weighing',priority:late>0?1:2,late,html:late>0
-          ?`<b>${esc(p.name)}</b> — 🔴 pesée en retard de ${late} j<br><small class="muted">Prévue le ${formatDate(p.nextWeighingDate)}</small>`
-          :late===0
-            ?`<b>${esc(p.name)}</b> — ⚖️ pesée à faire aujourd’hui<br><small class="muted">Tous les ${p.weighIntervalDays} j</small>`
-            :`<b>${esc(p.name)}</b> — ⚖️ prochaine pesée le ${formatDate(p.nextWeighingDate)}<br><small class="muted">Dans ${Math.abs(late)} j</small>`});
-      }else{
-        items.push({p,date:'9999-12-31',type:'undated',priority:4,html:`<b>${esc(p.name)}</b> — 🌬️ séchage en cours<br><small class="muted">Prochaine pesée à définir</small>`});
-      }
-    }else if(p.deadline){
-      const late=daysBetween(p.deadline,now);
-      items.push({p,date:p.deadline,type:'salting',priority:late>0?1:late===0?0:3,late,html:late>0
-        ?`<b>${esc(p.name)}</b> — 🔴 fin de salaison dépassée de ${late} j<br><small class="muted">Prévue le ${formatDate(p.deadline)}</small>`
-        :late===0
-          ?`<b>${esc(p.name)}</b> — 🧂 fin de salaison aujourd’hui<br><small class="muted">Pense à enregistrer la sortie de salaison.</small>`
-          :`<b>${esc(p.name)}</b> — 🧂 fin de salaison le ${formatDate(p.deadline)}<br><small class="muted">Dans ${Math.abs(late)} j</small>`});
-    }else{
-      items.push({p,date:'9999-12-31',type:'undated',priority:4,html:`<b>${esc(p.name)}</b> — 🧂 salaison en cours<br><small class="muted">Pas de date de fin enregistrée</small>`});
-    }
-  }
-  return items.sort((a,b)=>a.priority-b.priority||a.date.localeCompare(b.date)||String(a.p.name).localeCompare(String(b.p.name)));
+const lastW=p=>p.weighings.at(-1);
+function stageOf(p){if(p.completed)return 'done';return p.dryingStarted?'drying':'salting';}
+function pct(p,w){const base=p.dryingStartWeight||null;return base?100*(1-w/base):0;}
+function pieceInfo(p){
+  const w=Number(lastW(p)?.weight||p.weight||0);
+  const p0=p.dryingStarted?Number(p.dryingStartWeight||0):null;
+  const loss=p.dryingStarted&&p0?pct(p,w):null;
+  const reached=!!(p.dryingStarted&&p.dryTarget&&loss!==null&&loss>=p.dryTarget);
+  const next=p.completed?null:(p.dryingStarted?p.nextWeighingDate:p.deadline);
+  const late=next?daysBetween(next,today()):null;
+  const state=p.completed?'done':reached?'target':!next?'undated':late>0?'late':late===0?'today':'upcoming';
+  const progress=loss!==null&&p.dryTarget?Math.max(0,Math.min(100,loss/p.dryTarget*100)):null;
+  const targetW=p0&&p.dryTarget?p0*(1-p.dryTarget/100):null;
+  return {w,p0,loss,reached,next,late,state,progress,targetW};
 }
-function renderReminders(){
-  const items=reminderItems();
-  const stateOf=r=>r.type==='target'?'target':(r.late>0?'late':(r.date===today()?'today':'upcoming'));
-  const labels={late:'EN RETARD',today:'AUJOURD’HUI',target:'OBJECTIF ATTEINT',upcoming:'À VENIR'};
-  const tile=r=>{const state=stateOf(r);const label=r.type==='undated'?'EN COURS':labels[state];return `<button type="button" class="action-tile ${state}" onclick="openPiece(${r.p.id})" title="Ouvrir la fiche de ${esc(r.p.name)}"><div class="action-body"><div class="action-label">${label}</div>${r.html}</div><span class="action-go" aria-hidden="true">›</span></button>`;};
-  const todo=items.filter(r=>stateOf(r)!=='upcoming'),ongoing=items.filter(r=>stateOf(r)==='upcoming');
-  const todoBox=$('actionsTodo'),ongoingBox=$('actionsOngoing');
-  if(todoBox)todoBox.innerHTML=todo.length?todo.map(tile).join(''):'<div class="action-empty">✅ Rien à faire pour le moment.</div>';
-  if(ongoingBox)ongoingBox.innerHTML=ongoing.length?ongoing.map(tile).join(''):'<div class="action-empty">Aucune pièce en cours.</div>';
-  if($('actionsTodoCount'))$('actionsTodoCount').textContent=todo.length;
-  if($('actionsOngoingCount'))$('actionsOngoingCount').textContent=ongoing.length;
-  const summary=$('reminderSummary');
-  if(summary){
-    if(todo.length){summary.className='notify warn';summary.innerHTML=`🔔 <b>${todo.length} action${todo.length>1?'s':''} à faire</b>${todo.some(r=>r.late>0)?' · dont '+todo.filter(r=>r.late>0).length+' en retard':''}`;}
-    else{summary.className='notify ok';summary.textContent='✅ Aucune action en attente.';}
-  }
+function findPiece(id){return pieces.find(x=>String(x.id)===String(id));}
+function nextAutoName(type){
+  const re=new RegExp('^'+type.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' #(\\d+)$');
+  let max=0;pieces.forEach(p=>{const m=re.exec(String(p.name||'').trim());if(m)max=Math.max(max,Number(m[1]));});
+  return `${type} #${String(max+1).padStart(2,'0')}`;
 }
+
+/* ---------- Navigation ---------- */
+let lastListTab='dash',currentFilter='active',currentPieceId=null;
 function showTab(tab){
-  ['dash','pieces','new','recipes','safety','detail'].forEach(x=>{
-    const el=$(x);
-    if(el)el.classList.toggle('hidden',x!==tab);
-  });
-  ['tabDash','tabPieces','tabNew','tabRecipes','tabSafety'].forEach(x=>{
-    const el=$(x);if(el)el.classList.remove('active');
-  });
-  const map={dash:'tabDash',pieces:'tabPieces',new:'tabNew',recipes:'tabRecipes',safety:'tabSafety'};
-  if(map[tab]&&$(map[tab]))$(map[tab]).classList.add('active');
+  ['dash','pieces','new','recipes','safety','data','detail'].forEach(x=>{const el=$(x);if(el)el.classList.toggle('hidden',x!==tab);});
+  if(tab==='dash'||tab==='pieces')lastListTab=tab;
+  if(tab!=='detail')currentPieceId=null;
+  const nav={dash:'tabDash',pieces:'tabPieces',recipes:'tabRecipes',new:'tabNew',detail:lastListTab==='pieces'?'tabPieces':'tabDash'};
+  ['tabDash','tabPieces','tabRecipes','tabNew'].forEach(x=>{const b=$(x);if(b){if(nav[tab]===x)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});
   if(tab==='pieces')renderAllPieces();
   if(tab==='dash')render();
-  window.scrollTo({top:0,behavior:'smooth'});
+  if(tab==='data')renderDataStatus();
+  window.scrollTo(0,0);
 }
-
-function addPiece(){
-  const w=+$('weight').value;
-  if(!w)return alert('Indique le poids initial.');
-  const startDate=$('date').value||today();
-  const name=$('name').value.trim()||$('type').value+' #'+(pieces.length+1);
-  let duration=Math.max(0,+$('duration').value||0);
-  let deadline=$('deadline').value;
-  if(duration&&!deadline)deadline=addDays(startDate,duration);
-  const weighInterval=Math.max(1,+$('weighInterval').value||7);
-  const firstWeigh=$('firstWeighDate').value||addDays(startDate,weighInterval);
-  const p=normalizePiece({
-    id:Date.now(),
-    name,type:$('type').value,weight:w,date:startDate,
-    method:$('method').value,recipeId:null,
-    season:'',
-    saltThickness:+$('saltThickness').value||null,
-    saltProtocol:$('saltProtocol').value.trim(),
-    dryTarget:+$('dryTarget').value||null,
-    notes:$('notes').value,duration:duration||null,deadline:deadline||null,
-    weighIntervalDays:weighInterval,nextWeighingDate:firstWeigh,
-    weighings:[{date:startDate,weight:w}],notificationLog:{},
-    dryingStarted:false,completed:false
-  });
-  pieces.unshift(p);save('✅ Pièce enregistrée');openPiece(p.id);showTab('dash');
-  ['name','weight','saltThickness','saltProtocol','dryTarget','notes','duration','deadline','weighInterval','firstWeighDate'].forEach(x=>$(x).value='');
-  $('weighInterval').value=7;$('date').value=today();
+</script>
+<script>
+/* ---------- Tableau de bord ---------- */
+function stagePill(p){const s=stageOf(p);return `<span class="stage-pill ${s}">${s==='done'?'✅ Terminée':s==='drying'?'🌬️ Séchage':'🧂 Salaison'}</span>`;}
+function actionTile(p,i){
+  const s=i.state,drying=p.dryingStarted;
+  const label={late:'EN RETARD',today:'AUJOURD’HUI',target:'OBJECTIF ATTEINT'}[s];
+  let html;
+  if(s==='target')html=`<b>${esc(p.name)}</b> — 🎯 objectif de séchage atteint<br><small>Tu peux terminer la pièce${p.finalPhoto?'':' et ajouter une photo finale'}.</small>`;
+  else if(s==='late')html=drying?`<b>${esc(p.name)}</b> — ⚖️ pesée en retard de ${i.late} j<br><small>Prévue le ${formatDate(i.next)} · touche pour peser</small>`:`<b>${esc(p.name)}</b> — 🧂 fin de salaison dépassée de ${i.late} j<br><small>Prévue le ${formatDate(i.next)} · touche pour la sortie</small>`;
+  else html=drying?`<b>${esc(p.name)}</b> — ⚖️ pesée à faire aujourd’hui<br><small>Tous les ${p.weighIntervalDays} j · touche pour peser</small>`:`<b>${esc(p.name)}</b> — 🧂 sortie de salaison aujourd’hui<br><small>Touche pour enregistrer la sortie</small>`;
+  return `<button type="button" class="action-tile ${s}" onclick="openPiece(${p.id},{focus:true})"><div class="action-body"><div class="action-label">${label}</div>${html}</div><span class="action-go" aria-hidden="true">›</span></button>`;
 }
-function baseDryWeight(p){return p.dryingStartWeight||null}
-function pct(p,w){
-  let base=baseDryWeight(p);
-  return base?100*(1-w/base):0;
-}
-function reminderText(p){
-  if(p.completed)return '<span class="ok">✅ Terminée</span>';
-  if(!p.deadline)return '<span class="muted">Pas de deadline</span>';
-  let n=daysBetween(today(),p.deadline);
-  if(n<0)return `<span class="danger">🔴 Dépassée de ${Math.abs(n)} j — ${formatDate(p.deadline)}</span>`;
-  if(n===0)return `<span class="danger">🔴 Aujourd’hui — ${formatDate(p.deadline)}</span>`;
-  if(n<=2)return `<span class="danger">🟠 Dans ${n} j — ${formatDate(p.deadline)}</span>`;
-  if(n<=5)return `<span>🟡 Dans ${n} j — ${formatDate(p.deadline)}</span>`;
-  return `<span class="ok">🟢 ${formatDate(p.deadline)} — dans ${n} j</span>`;
-}
-function stageOf(p){
-  if(p.completed)return 'done';
-  return p.dryingStarted?'drying':'salting';
+function pieceRow(p){
+  const i=pieceInfo(p);let meta='',fig='',progress='';
+  if(p.completed){
+    const days=p.dryingStartDate&&p.completedDate?daysBetween(p.dryingStartDate,p.completedDate):null;
+    meta=`${stagePill(p)}<span>${esc(p.type)} · ${p.completedDate?formatDate(p.completedDate):'—'}</span>${p.rating?`<span class="stars" aria-label="${p.rating} sur 5">${stars(p.rating)}</span>`:''}`;
+    fig=`${i.loss!==null?fmtPct(i.loss):fmtW(i.w)}<small>${i.loss!==null?'perte':'poids final'}${days!==null?' · '+days+' j de séchage':''}</small>`;
+  }else if(p.dryingStarted){
+    meta=`${stagePill(p)}<span>${esc(p.type)} · ${i.state==='target'?'🎯 objectif atteint':i.next?'pesée '+rel(i.next):'pesée à planifier'}</span>`;
+    fig=`${fmtPct(i.loss)}<small>${p.dryTarget?'sur '+p.dryTarget+' % visés':'de perte'}</small>`;
+    if(i.progress!==null)progress=`<div class="pr-progress"><div class="progress-track" role="progressbar" aria-label="Progression vers l'objectif" aria-valuenow="${Math.round(i.progress)}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:${i.progress}%"></div></div></div>`;
+  }else{
+    meta=`${stagePill(p)}<span>${esc(p.type)} · ${i.next?'sortie '+rel(i.next):'sortie à planifier'}${p.method?' · '+esc(p.method):''}</span>`;
+    fig=`${fmtW(i.w)}<small>poids initial</small>`;
+  }
+  return `<button type="button" class="piece-row ${['late','today','target'].includes(i.state)?i.state:''}" onclick="openPiece(${p.id})"><div><div class="pr-name">${esc(p.name)}</div><div class="pr-meta">${meta}</div></div><div class="pr-figure">${fig}</div>${progress}</button>`;
 }
 function render(){
   pieces.forEach(normalizePiece);
-  let active=pieces.filter(p=>!p.completed);
+  const active=pieces.filter(p=>!p.completed);
+  const infos=new Map(active.map(p=>[p,pieceInfo(p)]));
+  const rank={late:0,today:1,target:2};
+  const todo=active.filter(p=>rank[infos.get(p).state]!==undefined).sort((a,b)=>{const ia=infos.get(a),ib=infos.get(b);return rank[ia.state]-rank[ib.state]||(ib.late||0)-(ia.late||0)||String(a.name).localeCompare(String(b.name),'fr');});
+  const upcoming=active.filter(p=>rank[infos.get(p).state]===undefined).sort((a,b)=>String(infos.get(a).next||'9999').localeCompare(String(infos.get(b).next||'9999'))||String(a.name).localeCompare(String(b.name),'fr'));
+  $('actionsTodo').innerHTML=todo.length?todo.map(p=>actionTile(p,infos.get(p))).join(''):(pieces.length?'<div class="notify ok">✅ Rien à faire aujourd’hui.</div>':'<div class="action-empty">Aucune pièce pour l’instant.</div><button type="button" onclick="showTab(\'new\')">➕ Commencer une pièce</button>');
+  $('actionsOngoing').innerHTML=upcoming.length?upcoming.map(pieceRow).join(''):'<div class="action-empty">Rien de prévu dans les prochains jours.</div>';
+  $('actionsTodoCount').textContent=todo.length;$('actionsOngoingCount').textContent=upcoming.length;
+  const lateN=todo.filter(p=>infos.get(p).state==='late').length,summary=$('reminderSummary');
+  if(todo.length){summary.className='notify warn';summary.innerHTML=`🔔 <b>${todo.length} action${todo.length>1?'s':''} à faire</b>${lateN?' · dont '+lateN+' en retard':''}`;}
+  else{summary.className='notify ok hidden';summary.textContent='';}
+  const done=pieces.length-active.length;
+  $('allPiecesLink').textContent=`Voir toutes les pièces (${pieces.length}${done?', dont '+done+' terminée'+(done>1?'s':''):''})`;
   $('statActive').textContent=active.length;
-  $('statSalting').textContent=active.filter(p=>stageOf(p)==='salting').length;
-  $('statDrying').textContent=active.filter(p=>stageOf(p)==='drying').length;
-  $('statDone').textContent=pieces.filter(p=>p.completed).length;
-  $('pieceCount').textContent=pieces.length+' pièce'+(pieces.length>1?'s':'');
-
-  renderReminders();
-
-  let search=($('pieceSearch')?.value||'').trim().toLowerCase();
-  let filter=$('pieceFilter')?.value||'active';
-  let visible=pieces.filter(p=>{
-    let text=(p.name+' '+p.type).toLowerCase();
-    const matchesSearch=!search||text.includes(search);
-    const matchesFilter=filter==='active'?!p.completed:(filter==='all'||stageOf(p)===filter);
-    return matchesSearch&&matchesFilter;
+  $('statSalting').textContent=active.filter(p=>!p.dryingStarted).length;
+  $('statDrying').textContent=active.filter(p=>p.dryingStarted).length;
+  $('statDone').textContent=done;
+  $('pieceCount').textContent=pieces.length;
+}
+function setFilter(f){currentFilter=f;renderAllPieces();}
+function renderAllPieces(){
+  document.querySelectorAll('.chip[data-filter]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.filter===currentFilter)));
+  $('searchBox').classList.toggle('hidden',pieces.length<=8);
+  const search=pieces.length>8?($('pieceSearch').value||'').trim().toLowerCase():'';
+  const box=$('allPieces');
+  if(!pieces.length){box.innerHTML='<div class="action-empty">Aucune pièce enregistrée.</div><button type="button" onclick="showTab(\'new\')">➕ Commencer une pièce</button>';return;}
+  const visible=pieces.filter(p=>{
+    const okSearch=!search||(p.name+' '+p.type).toLowerCase().includes(search);
+    const okFilter=currentFilter==='all'||(currentFilter==='active'?!p.completed:stageOf(p)===currentFilter);
+    return okSearch&&okFilter;
+  }).sort((a,b)=>{
+    if(a.completed!==b.completed)return a.completed?1:-1;
+    if(a.completed)return String(b.completedDate||'').localeCompare(String(a.completedDate||''));
+    return String(pieceInfo(a).next||'9999').localeCompare(String(pieceInfo(b).next||'9999'));
   });
-  if(!pieces.length){$('dashboard').innerHTML='<span class="muted">Aucune pièce enregistrée.</span>';return}
-  if(!visible.length){$('dashboard').innerHTML='<span class="muted">Aucune pièce ne correspond au filtre.</span>';return}
-
-  const urgency=p=>{if(p.completed)return 9;if(p.dryingStarted){const loss=p.dryingStartWeight?pct(p,p.weighings.at(-1)?.weight||p.dryingStartWeight):0;if(p.dryTarget&&loss>=p.dryTarget)return 0;const late=p.nextWeighingDate?daysBetween(p.nextWeighingDate,today()):-999;return late>0?1:late===0?2:4;}const late=p.deadline?daysBetween(p.deadline,today()):-999;return late>0?1:late===0?2:4;};
-  visible.sort((a,b)=>urgency(a)-urgency(b)||String(a.name).localeCompare(String(b.name),'fr'));
-  $('dashboard').innerHTML='<div class="dashboard-cards">'+visible.map(p=>{
-      const w=Number(p.weighings.at(-1)?.weight||p.weight||0);
-      const p0=p.dryingStarted?Number(p.dryingStartWeight||0):null;
-      const loss=p.dryingStarted&&p0?pct(p,w):null;
-      const stage=p.completed?'Terminée':p.dryingStarted?'Séchage':'Salaison';
-      const next=p.completed?null:(p.dryingStarted?p.nextWeighingDate:p.deadline);
-      const late=next?daysBetween(next,today()):null;
-      const reached=!!(p.dryingStarted&&p.dryTarget&&loss>=p.dryTarget);
-      const state=p.completed?'':reached?'target':(late>0?'late':late===0?'today':'upcoming');
-      const reminder=p.completed?'Pièce terminée':reached?'🎯 Objectif de perte atteint':!next?'Prochaine échéance à définir':late>0?`EN RETARD · ${late} j` :late===0?(p.dryingStarted?'PESÉE AUJOURD’HUI':'SORTIE DE SALAISON AUJOURD’HUI'):(p.dryingStarted?'Prochaine pesée':'Fin de salaison')+' · '+formatDate(next);
-      const progress=loss!==null&&p.dryTarget?Math.max(0,Math.min(100,loss/p.dryTarget*100)):null;
-      return `<article class="piece-card ${state==='today'?'priority':''} ${state==='late'?'overdue':''}">
-        <div class="piece-head"><div><div class="piece-title">${esc(p.name)}</div><div class="piece-meta"><span class="badge">${esc(p.type)}</span><span class="stage-pill ${p.completed?'done':p.dryingStarted?'drying':'salting'}">${p.completed?'✅':p.dryingStarted?'🌬️':'🧂'} ${stage}</span></div></div></div>
-        ${!p.completed?`<div class="reminder-banner ${state}">${reminder}</div>`:`<div class="reminder-banner upcoming">Pièce archivée</div>`}
-        <div class="metrics-grid"><div class="mini-metric"><span>Poids initial</span><strong>${Number(p.weight||0)} g</strong></div><div class="mini-metric"><span>P0 séchage</span><strong>${p0?p0+' g':'—'}</strong></div><div class="mini-metric"><span>Poids actuel</span><strong>${w} g</strong></div><div class="mini-metric"><span>Perte depuis P0</span><strong>${loss===null?'—':loss.toFixed(1)+' %'}</strong></div></div>
-        ${p.dryingStarted&&p.dryTarget?`<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px"><span>Objectif ${p.dryTarget}%</span><b>${Math.round(progress)} % de l'objectif</b></div><div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div><div class="muted" style="font-size:12px;margin-top:5px">Poids cible : ${(p0*(1-p.dryTarget/100)).toFixed(1)} g</div></div>`:''}
-        <button class="card-action" onclick="openPiece(${p.id})">${p.completed?'Consulter la fiche':'Ouvrir la fiche'}</button>
-      </article>`;
-    }).join('')+'</div>';
+  box.innerHTML=visible.length?visible.map(pieceRow).join(''):'<div class="action-empty">Aucune pièce dans ce filtre.</div>';
 }
-function openPiece(id){
-  const p=pieces.find(x=>x.id===id);if(!p)return;normalizePiece(p);
-  const w=Number(p.weighings.at(-1)?.weight||p.weight||0);
-  const loss=p.dryingStarted?pct(p,w):null;
-  const targetW=p.dryingStartWeight&&p.dryTarget!==null&&p.dryTarget!==undefined?p.dryingStartWeight*(1-p.dryTarget/100):null;
-  const sorted=[...p.weighings].sort((a,b)=>a.date.localeCompare(b.date));
+function renderAll(){
+  render();renderRecipes();populateRecipes();renderDataStatus();
+  const pl=$('pieces');if(pl&&!pl.classList.contains('hidden'))renderAllPieces();
+}
+
+/* ---------- État des données (en-tête + écran Données) ---------- */
+function renderDataStatus(){
+  const chip=$('statusChip');if(!chip)return;
+  const s=window.CharcutSync&&CharcutSync.status?CharcutSync.status():null;
+  const lastExp=localStorage.getItem('charcutLastExport');
+  const expDays=lastExp?daysBetween(lastExp,today()):null;
+  let txt='💾 Sur cet appareil',cls='',long='💾 Données enregistrées sur cet appareil. Synchronisation non activée.';
+  if(!saveState.ok||saveState.photosAtRisk){txt='⚠️ Sauvegarde';cls='bad';long='⚠️ La dernière sauvegarde sur cet appareil a échoué. Exporte tes données.';}
+  else if(s&&s.loggedIn){
+    if(!s.online){txt='📴 Hors ligne';cls='warn';long=`📴 Hors ligne : ${s.pending?s.pending+' modification(s) seront envoyées':'les modifications seront envoyées'} au retour du réseau.`;}
+    else if(s.error){txt='⚠️ Synchro';cls='bad';long='⚠️ '+s.error;}
+    else if(s.pending){txt=`⏳ ${s.pending} en attente`;long=`⏳ ${s.pending} modification(s) en attente d’envoi.`;}
+    else if(s.lastSync){const d=new Date(s.lastSync);const sameDay=d.toDateString()===new Date().toDateString();txt='✅ Synchro '+(sameDay?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}));long='✅ Synchronisé le '+d.toLocaleString('fr-FR')+'.';}
+    else{txt='🔄 Synchro…';long='Pas encore synchronisé.';}
+  }else if((pieces.length||recipes.length)&&(expDays===null||expDays>30)){txt='💾 Pense à exporter';cls='warn';}
+  chip.textContent=txt;chip.className='status-chip'+(cls?' '+cls:'');
+  if($('dataStatus'))$('dataStatus').textContent=long;
+  if($('exportStatus'))$('exportStatus').textContent=lastExp?`Dernier export : ${expDays===0?'aujourd’hui':'il y a '+expDays+' j'} (${formatDate(lastExp)}).`:'Aucun export fait depuis cet appareil.';
+}
+</script>
+<script>
+/* ---------- Fiche pièce ---------- */
+function typeOptions(current){const list=TYPES.includes(current)||!current?TYPES:[current,...TYPES];return list.map(t=>`<option ${t===current?'selected':''}>${esc(t)}</option>`).join('');}
+function methodOptions(current){const list=METHODS.includes(current)||!current?METHODS:[current,...METHODS];return list.map(t=>`<option ${t===current?'selected':''}>${esc(t)}</option>`).join('');}
+function recipeOptions(selected,empty){return `<option value="">${empty}</option>`+recipes.map(r=>`<option value="${r.id}" ${String(r.id)===String(selected)?'selected':''}>${esc(r.name)}</option>`).join('');}
+function weighingStage(p,x,i){
+  if(p.dryingStartDate&&x.date===p.dryingStartDate&&Number(x.weight)===Number(p.dryingStartWeight))return 'p0';
+  if(i===0)return 'salt';
+  if(p.completed&&x.final)return 'final';
+  return 'weigh';
+}
+const STAGE_LABEL={salt:'🧂 Mise en sel',p0:'🌬️ P0 · sortie de salaison',weigh:'⚖️ Pesée',final:'✅ Pesée finale'};
+function historyHtml(p){
+  const rows=p.weighings.map((x,i)=>{
+    const st=weighingStage(p,x,i);
+    const showLoss=st!=='salt'&&p.dryingStartWeight&&(!p.dryingStartDate||x.date>=p.dryingStartDate);
+    return `<button type="button" class="history-row" onclick="editWeighing(${p.id},${i})" aria-label="Modifier la pesée du ${formatDate(x.date)}, ${fmtW(x.weight)}"><span class="h-stage">${STAGE_LABEL[st]}${x.editedAt?' · corrigée':''}</span><span>${formatDate(x.date)}</span><span class="h-w">${fmtW(x.weight)}</span><span class="h-loss">${showLoss?fmtPct(pct(p,x.weight)):'—'}</span></button>`;
+  }).reverse().join('');
+  return `<h3>📒 Historique des pesées</h3><p class="hint" style="margin-top:0">P0 = poids à la sortie de salaison : c’est la base du pourcentage de perte. Touche une ligne pour la corriger.</p><div class="history">${rows}</div>`;
+}
+function photoHtml(p){
+  return `<h3>📸 Photo finale</h3>${p.finalPhoto?`<img src="${p.finalPhoto}" alt="Photo finale de ${esc(p.name)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:var(--parchment);display:block"><div class="actions"><button type="button" class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Remplacer</button><button type="button" class="secondary" onclick="removeFinalPhoto(${p.id})">🗑️ Retirer la photo</button></div>`:`<button type="button" class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Prendre ou ajouter une photo</button>`}
+  <input id="finalPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="saveFinalPhoto(event,${p.id})">`;
+}
+function openPiece(id,opts={}){
+  const p=findPiece(id);if(!p)return;normalizePiece(p);currentPieceId=p.id;
+  const i=pieceInfo(p),stage=stageOf(p);
   const recipe=recipes.find(r=>String(r.id)===String(p.recipeId));
-  const stage=p.completed?'done':p.dryingStarted?'drying':'salting';
-  const targetReached=!!(p.dryingStarted&&p.dryTarget&&loss>=p.dryTarget);
-  const recipeOptions=`<option value="">— assaisonnement libre —</option>${recipes.map(r=>`<option value="${r.id}" ${String(r.id)===String(p.recipeId)?'selected':''}>${esc(r.name)}</option>`).join('')}`;
+  let body='';
+  if(stage==='salting'){
+    const st=i.state==='late'?'late':i.state==='today'?'today':'';
+    const line=!i.next?'Pas de date de sortie enregistrée.':i.state==='late'?`🔴 Sortie de salaison dépassée de ${i.late} j (prévue le ${formatDate(i.next)}).`:i.state==='today'?'🧂 Sortie de salaison prévue aujourd’hui.':`🧂 Sortie de salaison ${rel(i.next)}, le ${formatDate(i.next)}.`;
+    const firstWeigh=addDays(today(),p.weighIntervalDays);
+    body=`<div class="stage-summary"><div class="metric"><div class="big">${fmtW(p.weight)}</div><div class="muted">Poids initial</div></div><div class="metric"><div class="big">${i.next?rel(i.next):'—'}</div><div class="muted">Sortie prévue${p.duration?' · '+p.duration+' j':''}</div></div></div>
+    <div class="status-line ${st}">${line}</div>
+    <div class="moment"><h3>🌬️ Action du moment : sortie de salaison</h3>
+      <div class="row"><div><label for="exitDate">Date de sortie</label><input id="exitDate" type="date" value="${today()}" min="${p.date||''}" max="${today()}" oninput="$('exitFirstWeigh').value=addDays(this.value,${p.weighIntervalDays})||''"></div><div><label for="exitWeight">Poids à la sortie (g)</label><input id="exitWeight" type="text" inputmode="decimal" autocomplete="off" placeholder="Pèse la pièce"></div></div>
+      <p class="hint">Dernier poids connu : ${fmtW(i.w)}. Ce poids devient P0, la base du calcul de perte.</p>
+      <label for="exitRecipe">Recette</label><select id="exitRecipe">${recipeOptions(p.recipeId,'— assaisonnement libre —')}</select>
+      <label for="exitSeason">Assaisonnement / finition</label><textarea id="exitSeason" rows="2" placeholder="Épices, herbes, alcool, finition…">${esc(p.season||'')}</textarea>
+      <label for="exitFirstWeigh">Première pesée de séchage</label><input id="exitFirstWeigh" type="date" value="${firstWeigh||''}">
+      <button type="button" onclick="startDrying(${p.id})">🌬️ Sortir de salaison et démarrer le séchage</button>
+    </div>
+    ${p.saltProtocol?`<div class="notice"><b>Protocole retenu</b><br>${esc(p.saltProtocol).replace(/\n/g,'<br>')}</div>`:''}`;
+  }else{
+    const done=stage==='done';
+    const st=done?'':i.state==='target'?'target':i.state==='late'?'late':i.state==='today'?'today':'';
+    const nextTxt=done?'':i.state==='target'?'🎯 Objectif de perte atteint : tu peux terminer la pièce.':!i.next?'Prochaine pesée à programmer.':i.state==='late'?`🔴 Pesée en retard de ${i.late} j (prévue le ${formatDate(i.next)}).`:i.state==='today'?'⚖️ Pesée à faire aujourd’hui.':`⚖️ Prochaine pesée ${rel(i.next)}, le ${formatDate(i.next)}.`;
+    const targetTxt=i.targetW!==null?` Poids cible ${fmtW(i.targetW.toFixed(1))} (objectif ${p.dryTarget} %)${i.w>i.targetW?' · encore '+fmtW((i.w-i.targetW).toFixed(1))+' à perdre':''}.`:' Objectif de perte non défini.';
+    body=`<div class="stage-summary"><div class="metric"><div class="big">${fmtW(i.w)}</div><div class="muted">Poids ${done?'final':'actuel'}</div></div><div class="metric"><div class="big">${fmtPct(i.loss)}</div><div class="muted">Perte depuis P0</div></div><div class="metric"><div class="big">${fmtW(p.dryingStartWeight)}</div><div class="muted">P0 · ${formatDate(p.dryingStartDate)}</div></div><div class="metric"><div class="big">${fmtW(p.weight)}</div><div class="muted">Poids initial</div></div></div>`;
+    if(done){
+      const dryDays=p.dryingStartDate&&p.completedDate?daysBetween(p.dryingStartDate,p.completedDate):null;
+      const totalDays=p.date&&p.completedDate?daysBetween(p.date,p.completedDate):null;
+      body+=`<div class="result-card"><b>✅ Terminée le ${formatDate(p.completedDate)}</b>
+        <div class="rc-figs"><div>${fmtPct(i.loss)}<small>perte depuis P0</small></div>${dryDays!==null?`<div>${dryDays} j<small>de séchage</small></div>`:''}${totalDays!==null?`<div>${totalDays} j<small>au total</small></div>`:''}${p.rating?`<div><span class="stars">${stars(p.rating)}</span><small>note</small></div>`:''}</div>
+        ${p.verdict?`<p style="margin:6px 0 0">${esc(p.verdict).replace(/\n/g,'<br>')}</p>`:''}${p.redo===true?'<p style="margin:6px 0 0"><b>👍 À refaire telle quelle</b></p>':''}
+        ${!p.rating&&!p.verdict?`<button type="button" class="secondary" onclick="finishDialog(${p.id},true)">📝 Noter le résultat</button>`:`<button type="button" class="link" onclick="finishDialog(${p.id},true)">Modifier le résultat</button>`}</div>
+        <button type="button" onclick="duplicatePiece(${p.id})">🔁 Refaire cette pièce</button>`;
+    }else{
+      body+=`<div class="status-line ${st}">${nextTxt}${targetTxt}</div>
+      <div class="moment"><h3>⚖️ Action du moment : pesée</h3><div class="row"><div><label for="wd">Date de pesée</label><input id="wd" type="date" value="${today()}" min="${p.dryingStartDate||''}" max="${today()}"></div><div><label for="ww">Poids mesuré (g)</label><input id="ww" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. ${Math.round(i.w)}" onkeydown="if(event.key==='Enter')weigh(${p.id})"></div></div><button type="button" onclick="weigh(${p.id})">💾 Enregistrer la pesée</button></div>`;
+    }
+    body+=`<h3>📈 Évolution du séchage</h3><div class="chart-wrap"><canvas id="chart" role="img"></canvas></div><div id="chartLegend" class="target-legend"></div>`;
+    body+=historyHtml(p);
+    if(!done)body+=`<h3>✅ Fin du séchage</h3><p class="hint" style="margin-top:0">L’objectif de perte est indicatif : c’est toi qui décides quand la pièce est terminée.</p><button type="button" id="finishBtn" class="ghost" onclick="finishDialog(${p.id})">✅ Terminer la pièce…</button>`;
+    body+=photoHtml(p);
+    if(done)body+=`<button type="button" class="secondary" onclick="reopenPiece(${p.id})">↩️ Réouvrir la pièce</button>`;
+  }
+  const details=`<dl class="detail-list"><dt>Type</dt><dd>${esc(p.type)}</dd><dt>Mise en sel</dt><dd>${formatDate(p.date)}</dd><dt>Sortie prévue</dt><dd>${formatDate(p.deadline)}</dd><dt>Méthode</dt><dd>${esc(p.method||'—')}</dd><dt>Épaisseur</dt><dd>${p.saltThickness?esc(p.saltThickness)+' cm':'—'}</dd><dt>Recette</dt><dd>${esc(recipe?.name||'Libre')}</dd><dt>Assaisonnement</dt><dd>${esc(p.season||'—')}</dd><dt>Protocole</dt><dd>${esc(p.saltProtocol||'—').replace(/\n/g,'<br>')}</dd><dt>Pesées</dt><dd>tous les ${p.weighIntervalDays} j</dd><dt>Notes</dt><dd>${esc(p.notes||'—').replace(/\n/g,'<br>')}</dd></dl>`;
   $('detail').innerHTML=`<div class="card">
-  <div class="actions"><button class="secondary" onclick="showTab('dash')">← Tableau de bord</button><button class="secondary" onclick="showTab('pieces')">Toutes les pièces</button></div>
-  <h2>${esc(p.name)} <span class="badge">${esc(p.type)}</span> <span class="badge">${stage==='salting'?'🧂 Salaison':stage==='drying'?'🌬️ Séchage':'✅ Terminée'}</span></h2>
-  ${stage==='salting'?`
-    <div class="notice"><b>🧂 Salaison en cours</b><br>Priorité : suivre l'échéance, puis enregistrer le poids réel au moment de la sortie.</div>
-    <div class="stage-summary"><div class="metric"><div class="big">${p.weight} g</div><div class="muted">Poids initial</div></div><div class="metric"><div class="big">${p.duration?p.duration+' j':'—'}</div><div class="muted">Durée prévue</div></div><div class="metric"><div class="big">${p.deadline?formatDate(p.deadline):'—'}</div><div class="muted">Sortie prévue</div></div></div>
-    <p><b>Début :</b> ${formatDate(p.date)}<br><b>Méthode :</b> ${esc(p.method||'—')}<br><b>Épaisseur :</b> ${p.saltThickness?esc(p.saltThickness)+' cm':'—'}<br><b>Protocole :</b> ${esc(p.saltProtocol||'—')}<br><b>Recette :</b> ${esc(recipe?.name||'Libre')}<br><b>Assaisonnement :</b> ${esc(p.season||'À renseigner')}</p>
-    ${p.saltProtocol?`<div class="notice"><b>Protocole retenu</b><br>${esc(p.saltProtocol).replace(/\n/g,'<br>')}</div>`:''}
-    <div class="card"><h3>🌿 Préparer la sortie de salaison</h3><p class="muted">Tu pourras encore modifier la recette ou l'assaisonnement ensuite avec « Modifier la fiche ».</p><label>Recette</label><select id="exitRecipe">${recipeOptions}</select><label>Assaisonnement / finition</label><textarea id="exitSeason" rows="3" placeholder="Épices, herbes, alcool, finition…">${esc(p.season||'')}</textarea><label>Date de sortie de salaison</label><input id="exitDate" type="date" value="${p.dryingStartDate||today()}"><label>Poids réel à la sortie (g)</label><input id="exitWeight" type="number" min="1" step="0.1" value="${w||''}"><button onclick="startDrying(${p.id})">🌬️ Sortir de salaison et démarrer le séchage</button></div>
-  `:`
-    <div class="stage-summary"><div class="metric"><div class="big">${p.weight} g</div><div class="muted">Poids initial</div></div><div class="metric"><div class="big">${p.dryingStartWeight||'—'} g</div><div class="muted">P0 — début séchage</div></div><div class="metric"><div class="big">${w} g</div><div class="muted">Poids actuel</div></div><div class="metric"><div class="big">${loss.toFixed(1)} %</div><div class="muted">Perte depuis P0</div></div></div>
-    <div class="notice"><b>${stage==='done'?'✅ Pièce terminée':targetReached?'🎯 Objectif de perte atteint':'🌬️ Séchage en cours'}</b><br>Début du séchage : ${formatDate(p.dryingStartDate)} · Objectif : ${p.dryTarget??'À définir'} % · Poids cible : ${targetW!==null?targetW.toFixed(1)+' g':'—'}${targetW!==null&&w>targetW?'<br>Poids restant jusqu’à la cible : '+Math.max(0,w-targetW).toFixed(1)+' g':''}<br>${stage==='done'?'Pièce archivée.':p.nextWeighingDate?'Prochaine pesée : '+formatDate(p.nextWeighingDate):'Prochaine pesée à programmer.'}</div>
-    ${stage==='drying'?`<h3>⚖️ Action du moment</h3><div class="row"><div><label>Date de pesée</label><input id="wd" type="date" value="${today()}"></div><div><label>Poids actuel (g)</label><input id="ww" type="number" min="1" step="0.1" placeholder="Poids mesuré"></div></div><button onclick="weigh(${p.id})">💾 Enregistrer une pesée</button>`:''}
-    <h3>📈 Évolution du séchage</h3><p class="muted">Les repères de perte et le poids cible sont calculés à partir de P0 (${p.dryingStartWeight||'—'} g).</p><canvas id="chart" width="900" height="300"></canvas><div id="chartLegend" class="target-legend"></div>
-    <h3>Historique des pesées</h3><table><tr><th>Date</th><th>Poids</th><th>Perte depuis P0</th></tr>${sorted.slice().reverse().map(x=>`<tr><td>${formatDate(x.date)}</td><td>${x.weight} g</td><td>${p.dryingStartWeight?pct(p,x.weight).toFixed(1)+' %':'—'}</td></tr>`).join('')}</table>
-    ${stage==='drying'?`<div class="notice"><b>Tu peux arrêter le séchage quand tu le souhaites.</b><br>L'objectif de perte est indicatif : tu décides quand la pièce est terminée.</div><button onclick="completePiece(${p.id})">✅ Arrêter le séchage et terminer la pièce</button>`:''}
-    ${stage==='done'?`<button class="secondary" onclick="reopenPiece(${p.id})">↩️ Réouvrir la pièce</button>`:''}
-    <h3>📸 Photo finale</h3>${p.finalPhoto?`<img src="${p.finalPhoto}" alt="Photo finale de ${esc(p.name)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#f4f1ec;display:block"><div class="actions"><button class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Remplacer</button><button class="secondary" onclick="removeFinalPhoto(${p.id})">🗑️ Supprimer</button></div>`:`<button class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Prendre / ajouter une photo finale</button>`}
-    <input id="finalPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="saveFinalPhoto(event,${p.id})">
-  `}
-  <hr style="border:0;border-top:1px solid #eee;margin:20px 0"><h3>📋 Détails de la pièce</h3><p><b>Recette :</b> ${esc(recipe?.name||'Libre')}<br><b>Assaisonnement :</b> ${esc(p.season||'—')}<br><b>Notes :</b> ${esc(p.notes||'—')}<br><b>Méthode de salaison :</b> ${esc(p.method||'—')}<br><b>Épaisseur :</b> ${p.saltThickness?esc(p.saltThickness)+' cm':'—'}<br><b>Protocole :</b> ${esc(p.saltProtocol||'—')}<br><b>Début :</b> ${formatDate(p.date)}<br><b>Fin salaison prévue :</b> ${formatDate(p.deadline)}</p>
-  <button onclick="showEditForm(${p.id})">✏️ Modifier la fiche</button>
-  <div id="editPanel" class="edit-panel hidden"><h3>Modifier la fiche</h3><p class="muted">Ces champs modifient les informations de la pièce. L'historique des pesées, P0 et la photo sont conservés.</p>
-    <div class="row"><div><label>Nom de la pièce</label><input id="editName" value="${esc(p.name)}"></div><div><label>Type</label><input id="editType" value="${esc(p.type)}"></div></div>
-    <div class="row"><div><label>Poids initial (g)</label><input id="editInitialWeight" type="number" min="1" step="0.1" value="${p.weight||''}"></div><div><label>Date de départ</label><input id="editStartDate" type="date" value="${p.date||''}"></div></div>
-    <div class="row"><div><label>Méthode de salaison</label><input id="editMethod" value="${esc(p.method||'')}"></div><div><label>Épaisseur max (cm)</label><input id="editSaltThickness" type="number" min="0" step="0.1" value="${p.saltThickness||''}"></div></div>
-    <label>Durée prévue de salaison (jours)</label><input id="editDuration" type="number" min="0" value="${p.duration||''}"><label>Date prévue de sortie</label><input id="editDeadline" type="date" value="${p.deadline||''}">
-    <label>Protocole / résultat retenu</label><textarea id="editSaltProtocol" rows="3">${esc(p.saltProtocol||'')}</textarea>
-    <div class="row"><div><label>Objectif de perte au séchage (%)</label><input id="editDryTarget" type="number" min="1" max="90" step="1" value="${p.dryTarget||''}"></div><div><label>Intervalle entre pesées (jours)</label><input id="editWeighInterval" type="number" min="1" value="${p.weighIntervalDays||7}"></div></div>
-    ${p.dryingStarted?`<div class="row"><div><label>Poids au début du séchage — P0 (g)</label><input id="editP0" type="number" min="1" step="0.1" value="${p.dryingStartWeight||''}"></div><div><label>Date de début du séchage</label><input id="editDryingStartDate" type="date" value="${p.dryingStartDate||''}"></div></div><div class="notice">Modifier P0 recalcule automatiquement le pourcentage de perte et tous les poids cibles. L'historique des pesées n'est pas modifié.</div><label>Prochaine pesée prévue</label><input id="editNextWeigh" type="date" value="${p.nextWeighingDate||''}">`:''}
-    <label>Recette</label><select id="editRecipe">${recipeOptions}</select><label>Assaisonnement / finition</label><textarea id="editSeason" rows="3">${esc(p.season||'')}</textarea><label>Notes</label><textarea id="editNotes" rows="3">${esc(p.notes||'')}</textarea>
-    <div class="actions"><button onclick="updatePieceDetails(${p.id})">💾 Enregistrer les modifications</button><button class="secondary" onclick="openPiece(${p.id})">Annuler</button></div>
-  </div>
-  <button class="secondary" onclick="deletePiece(${p.id})">🗑️ Supprimer la pièce</button></div>`;
-  showTab('detail');
+  <div class="sheet-head"><button type="button" class="back" onclick="showTab(lastListTab)">‹ Retour</button><h2 class="sh-title">${esc(p.name)}</h2>${stagePill(p)}</div>
+  ${body}
+  <details class="fold" id="detailsFold"><summary>📋 Détails, modifier, dupliquer</summary>${details}
+    <div class="actions"><button type="button" class="secondary" onclick="showEditForm(${p.id})">✏️ Modifier la fiche</button>${stage!=='done'?`<button type="button" class="secondary" onclick="duplicatePiece(${p.id})">📄 Dupliquer</button>`:''}</div>
+    <div id="editPanel" class="edit-panel hidden"></div>
+  </details></div>`;
+  showTab('detail');currentPieceId=p.id;
   if(p.dryingStarted)drawChart(p);
+  if(opts.focus){
+    const el=$('ww')||$('exitWeight')||(i.state==='target'?$('finishBtn'):null);
+    if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}
+  }
 }
-function showEditForm(id){const panel=$('editPanel');if(!panel)return;panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'});}
-function drawChart(p){
-  const c=$('chart');if(!c)return;const ctx=c.getContext('2d'),W=c.width,H=c.height,padL=55,padR=85,padT=20,padB=42;
-  ctx.clearRect(0,0,W,H);let a=[...p.weighings].sort((x,y)=>x.date.localeCompare(y.date));
-  const p0=Number(p.dryingStartWeight)||0;const goal=Number(p.dryTarget)||30;
-  if(p.dryingStartDate)a=a.filter(x=>x.date>=p.dryingStartDate);
-  const lower=Math.max(5,Math.floor((goal-15)/5)*5),upper=Math.min(85,Math.floor((goal+5)/5)*5);const targets=[];for(let t=lower;t<=upper;t+=5)targets.push(t);if(!targets.includes(goal))targets.push(goal);targets.sort((x,y)=>x-y);
-  const targetWeights=targets.map(t=>p0*(1-t/100));const values=a.map(x=>Number(x.weight)).concat(targetWeights).filter(Number.isFinite);if(!values.length){ctx.fillText('Aucune donnée de poids.',padL,100);return;}
-  let min=Math.min(...values),max=Math.max(...values);if(min===max){min-=5;max+=5;}const range=max-min;min-=range*.08;max+=range*.08;
-  const xAt=i=>a.length<2?(padL+W-padR)/2:padL+i*(W-padL-padR)/(a.length-1);const yAt=v=>H-padB-(v-min)/(max-min)*(H-padT-padB);
-  ctx.font='12px system-ui';ctx.strokeStyle='#e8e0d8';ctx.fillStyle='#766e67';
-  for(let i=0;i<=4;i++){const val=min+(max-min)*i/4,y=yAt(val);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillText(Math.round(val)+' g',4,y+4);}
-  targets.forEach(t=>{const tw=p0*(1-t/100),y=yAt(tw);ctx.beginPath();ctx.setLineDash([5,4]);ctx.strokeStyle=t===goal?'#9b4b2e':'#c8b9aa';ctx.lineWidth=t===goal?3:1;ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=t===goal?'#9b4b2e':'#766e67';ctx.fillText(`${t}%`,W-padR+8,y+4);});
-  if(a.length){ctx.beginPath();ctx.strokeStyle='#2f6f58';ctx.lineWidth=3;a.forEach((pt,i)=>{const x=xAt(i),y=yAt(Number(pt.weight));i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();a.forEach((pt,i)=>{ctx.beginPath();ctx.fillStyle='#2f6f58';ctx.arc(xAt(i),yAt(Number(pt.weight)),4,0,Math.PI*2);ctx.fill();});ctx.fillStyle='#766e67';ctx.font='11px system-ui';ctx.fillText(formatDate(a[0].date),padL,H-12);const last=formatDate(a.at(-1).date);ctx.fillText(last,Math.max(padL,W-padR-70),H-12);}
-  const legend=$('chartLegend');if(legend)legend.innerHTML=`<span class="target-chip">🟢 Poids mesurés</span>${targets.map(t=>`<span class="target-chip" style="${t===goal?'border-color:#9b4b2e;font-weight:700':''}">${t===goal?'🎯 Objectif ':'Cible '}${t}% : ${(p0*(1-t/100)).toFixed(1)} g</span>`).join('')}`;
+function showEditForm(id){
+  const p=findPiece(id),panel=$('editPanel');if(!p||!panel)return;
+  panel.innerHTML=`<h3 style="margin-top:4px">✏️ Modifier la fiche</h3><p class="hint">L’historique des pesées et la photo sont conservés. Pour corriger une pesée, touche-la dans l’historique.</p>
+    <div class="row"><div><label for="editName">Nom de la pièce</label><input id="editName" value="${esc(p.name)}"></div><div><label for="editType">Type</label><select id="editType">${typeOptions(p.type)}</select></div></div>
+    <div class="row"><div><label for="editInitialWeight">Poids initial (g)</label><input id="editInitialWeight" type="text" inputmode="decimal" value="${p.weight||''}"></div><div><label for="editStartDate">Date de mise en sel</label><input id="editStartDate" type="date" value="${p.date||''}"></div></div>
+    <div class="row"><div><label for="editMethod">Méthode</label><select id="editMethod">${methodOptions(p.method)}</select></div><div><label for="editSaltThickness">Épaisseur max (cm)</label><input id="editSaltThickness" type="text" inputmode="decimal" value="${p.saltThickness||''}"></div></div>
+    <div class="row"><div><label for="editDuration">Durée de salaison (jours)</label><input id="editDuration" type="text" inputmode="numeric" value="${p.duration||''}"></div><div><label for="editDeadline">Sortie prévue</label><input id="editDeadline" type="date" value="${p.deadline||''}"></div></div>
+    <label for="editSaltProtocol">Protocole retenu</label><textarea id="editSaltProtocol" rows="3">${esc(p.saltProtocol||'')}</textarea>
+    <div class="row"><div><label for="editDryTarget">Objectif de perte (%)</label><input id="editDryTarget" type="text" inputmode="decimal" value="${p.dryTarget||''}"></div><div><label for="editWeighInterval">Pesée tous les (jours)</label><input id="editWeighInterval" type="text" inputmode="numeric" value="${p.weighIntervalDays||7}"></div></div>
+    ${p.dryingStarted?`<div class="row"><div><label for="editP0">P0, poids à la sortie (g)</label><input id="editP0" type="text" inputmode="decimal" value="${p.dryingStartWeight||''}"></div><div><label for="editDryingStartDate">Début du séchage</label><input id="editDryingStartDate" type="date" value="${p.dryingStartDate||''}"></div></div><p class="hint">Modifier P0 recalcule la perte et les poids cibles.</p>${p.completed?'':`<label for="editNextWeigh">Prochaine pesée</label><input id="editNextWeigh" type="date" value="${p.nextWeighingDate||''}">`}`:''}
+    <label for="editRecipe">Recette</label><select id="editRecipe">${recipeOptions(p.recipeId,'— assaisonnement libre —')}</select>
+    <label for="editSeason">Assaisonnement / finition</label><textarea id="editSeason" rows="2">${esc(p.season||'')}</textarea>
+    <label for="editNotes">Notes</label><textarea id="editNotes" rows="3">${esc(p.notes||'')}</textarea>
+    <div class="actions"><button type="button" onclick="updatePieceDetails(${p.id})">💾 Enregistrer les modifications</button><button type="button" class="secondary" onclick="openPiece(${p.id})">Annuler</button></div>
+    <div class="danger-zone"><h4>Zone sensible</h4><p class="hint" style="margin-top:0">Supprimer efface la pièce et ses ${p.weighings.length} pesée(s) sur tous tes appareils synchronisés. Pour la garder dans l’historique, termine-la plutôt.</p><button type="button" class="danger-btn" onclick="deletePiece(${p.id})">🗑️ Supprimer la pièce</button></div>`;
+  panel.classList.remove('hidden');panel.scrollIntoView({block:'start'});$('editName').focus({preventScroll:true});
 }
 
-function updatePieceDetails(id){
-  const p=pieces.find(x=>x.id===id);if(!p)return;
-  const name=$('editName').value.trim(), type=$('editType').value.trim();
-  const weight=+$('editInitialWeight').value;
-  const date=$('editStartDate').value;
-  if(!name)return alert('Indique un nom de pièce.');
-  if(!type)return alert('Indique un type de pièce.');
-  if(!weight||weight<=0)return alert('Indique un poids initial valide.');
-  if(!date)return alert('Indique une date de départ.');
-  p.name=name;p.type=type;p.weight=weight;p.date=date;
-  p.method=$('editMethod').value.trim();
-  p.saltThickness=+$('editSaltThickness').value||null;
-  p.saltProtocol=$('editSaltProtocol').value.trim();
-  p.dryTarget=+$('editDryTarget').value||null;
-  p.notes=$('editNotes').value;
-  p.recipeId=$('editRecipe').value||null;
-  p.season=$('editSeason').value.trim();
-  p.duration=Math.max(0,+$('editDuration').value||0)||null;
-  p.deadline=$('editDeadline').value|| (p.duration?addDays(p.date,p.duration):null);
-  p.weighIntervalDays=Math.max(1,+$('editWeighInterval').value||7);
-  if(p.dryingStarted){
-    const p0=Number($('editP0')?.value);
-    const dryingDate=$('editDryingStartDate')?.value||p.dryingStartDate;
-    if(!Number.isFinite(p0)||p0<=0)return alert('Indique un P0 valide supérieur à zéro.');
-    if(!dryingDate)return alert('Indique une date de début de séchage valide.');
-    p.dryingStartWeight=p0;
-    p.dryingStartDate=dryingDate;
-    p.nextWeighingDate=$('editNextWeigh')?.value||p.nextWeighingDate||addDays(p.weighings.at(-1)?.date||p.date,p.weighIntervalDays);
+/* ---------- Graphique (net sur téléphone, redessiné au redimensionnement) ---------- */
+function drawChart(p){
+  const c=$('chart');if(!c)return;
+  const rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  const W=Math.max(220,rect.width),H=Math.max(160,rect.height);
+  c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
+  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const padL=54,padR=14,padT=16,padB=28;
+  let a=[...p.weighings];if(p.dryingStartDate)a=a.filter(x=>x.date>=p.dryingStartDate);
+  const p0=Number(p.dryingStartWeight)||0,goal=Number(p.dryTarget)||null,base=goal||30;
+  const lower=Math.max(5,Math.floor((base-15)/5)*5),upper=Math.min(85,Math.floor((base+5)/5)*5);
+  const targets=[];for(let t=lower;t<=upper;t+=5)targets.push(t);if(goal&&!targets.includes(goal))targets.push(goal);targets.sort((x,y)=>x-y);
+  const values=a.map(x=>Number(x.weight)).concat(p0?targets.map(t=>p0*(1-t/100)):[]).filter(Number.isFinite);
+  ctx.font='12px system-ui,-apple-system,sans-serif';ctx.fillStyle='#6f6760';
+  if(!values.length){ctx.fillText('Aucune pesée de séchage.',padL,H/2);return;}
+  let min=Math.min(...values),max=Math.max(...values);if(min===max){min-=5;max+=5;}const range=max-min;min-=range*.06;max+=range*.06;
+  const xAt=i=>a.length<2?(padL+W-padR)/2:padL+i*(W-padL-padR)/(a.length-1);
+  const yAt=v=>H-padB-(v-min)/(max-min)*(H-padT-padB);
+  ctx.strokeStyle='#ece5de';ctx.lineWidth=1;
+  for(let k=0;k<=3;k++){const val=min+(max-min)*k/3,y=yAt(val);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillText(Math.round(val).toLocaleString('fr-FR')+' g',6,y+4);}
+  if(p0)targets.forEach(t=>{
+    const y=yAt(p0*(1-t/100)),isGoal=t===goal;
+    ctx.beginPath();ctx.setLineDash(isGoal?[7,4]:[3,5]);ctx.strokeStyle=isGoal?'#9b4b2e':'#d8cbbf';ctx.lineWidth=isGoal?2.5:1;ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.setLineDash([]);
+    if(isGoal){ctx.fillStyle='#9b4b2e';ctx.font='600 12px system-ui,-apple-system,sans-serif';const lbl=`objectif ${t} %`;ctx.fillText(lbl,W-padR-ctx.measureText(lbl).width,y-6);ctx.font='12px system-ui,-apple-system,sans-serif';}
+  });
+  if(a.length){
+    ctx.beginPath();ctx.strokeStyle='#2f6f58';ctx.lineWidth=3;ctx.lineJoin='round';
+    a.forEach((pt,k)=>{const x=xAt(k),y=yAt(Number(pt.weight));k?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    a.forEach((pt,k)=>{ctx.beginPath();ctx.fillStyle='#2f6f58';ctx.arc(xAt(k),yAt(Number(pt.weight)),4,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle='#6f6760';ctx.fillText(shortDate(a[0].date),padL,H-8);
+    if(a.length>1){const last=shortDate(a.at(-1).date);ctx.fillText(last,W-padR-ctx.measureText(last).width,H-8);}
   }
-  p.notificationLog=p.notificationLog||{};
+  const i=pieceInfo(p);
+  c.setAttribute('aria-label',`Courbe de séchage : ${a.length} pesée(s) depuis P0. Perte actuelle ${fmtPct(i.loss)}${goal?' sur un objectif de '+goal+' %':''}.`);
+  const legend=$('chartLegend');
+  if(legend)legend.innerHTML=`<span class="target-chip">🟢 Poids mesurés</span>`+(p0?targets.map(t=>`<span class="target-chip" style="${t===goal?'border-color:#9b4b2e;font-weight:700':''}">${t===goal?'🎯 Objectif ':'Cible '}${t} % : ${fmtW((p0*(1-t/100)).toFixed(1))}</span>`).join(''):'');
+}
+let resizeTimer=null;
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{const p=currentPieceId&&findPiece(currentPieceId);if(p&&p.dryingStarted&&!$('detail').classList.contains('hidden'))drawChart(p);},150);});
+</script>
+<script>
+/* ---------- Pesées ---------- */
+async function weigh(id){
+  const p=findPiece(id);if(!p)return;clearErrors($('detail'));
+  const date=$('wd').value,w=num($('ww').value);
+  if(!date)return fieldError('wd','Indique la date de pesée.');
+  if(date>today())return fieldError('wd','La date ne peut pas être dans le futur.');
+  if(p.dryingStartDate&&date<p.dryingStartDate)return fieldError('wd',`La pesée doit être après le début du séchage (${formatDate(p.dryingStartDate)}).`);
+  if(!(w>0))return fieldError('ww','Indique le poids mesuré, en grammes.');
+  const prev=p.weighings.filter(x=>x.date<=date).at(-1);
+  const p0=Number(p.dryingStartWeight)||0;let warn=null;
+  if(p0&&w>p0*1.02)warn=`${fmtW(w)} est plus lourd que P0 (${fmtW(p0)}). En séchage, une pièce perd du poids.`;
+  else if(prev&&Number(prev.weight)>0){
+    const drop=(1-w/Number(prev.weight))*100;
+    if(drop>20)warn=`−${Math.round(drop)} % depuis la pesée du ${formatDate(prev.date)} (${fmtW(prev.weight)}). C’est beaucoup d’un coup.`;
+    else if(w>Number(prev.weight)*1.02)warn=`Plus lourd que la pesée précédente (${fmtW(prev.weight)} le ${formatDate(prev.date)}).`;
+  }
+  if(warn&&!(await askConfirm({title:'Vérifie le poids',text:warn+' Enregistrer quand même ?',ok:'Enregistrer quand même',cancel:'Corriger'}))){$('ww')&&$('ww').focus();return;}
+  p.weighings.push({date,weight:w});normalizePiece(p);
+  p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays);
+  save('✅ Pesée enregistrée : '+fmtW(w));openPiece(id);
+}
+async function editWeighing(id,idx){
+  const p=findPiece(id);if(!p)return;const x=p.weighings[idx];if(!x)return;
+  const st=weighingStage(p,x,idx),locked=st==='salt'||st==='p0';
+  const r=await openDialog(`<h2 id="dlgTitle">${STAGE_LABEL[st]}</h2>
+    <div class="row"><div><label for="ewDate">Date</label><input id="ewDate" type="date" value="${x.date}" max="${today()}"></div><div><label for="ewWeight">Poids (g)</label><input id="ewWeight" type="text" inputmode="decimal" value="${x.weight}"></div></div>
+    ${st==='p0'?'<p class="hint">C’est P0 : le modifier recalcule tous les pourcentages de perte.</p>':st==='salt'?'<p class="hint">C’est le poids initial de la pièce.</p>':''}
+    <div class="actions"><button type="submit" value="save">💾 Enregistrer</button><button type="button" class="secondary" data-cancel>Annuler</button></div>
+    ${locked?'<p class="hint">Cette pesée sert de base au calcul : elle se corrige mais ne se supprime pas.</p>':'<button type="submit" value="delete" class="danger-btn" formnovalidate>🗑️ Supprimer cette pesée</button>'}`,
+    {onSubmit:(f,sub)=>{
+      if(sub&&sub.value==='delete')return 'delete';
+      const d=$('ewDate').value,w=num($('ewWeight').value);
+      if(!d)return fieldError('ewDate','Indique une date.');
+      if(d>today())return fieldError('ewDate','La date ne peut pas être dans le futur.');
+      if(!(w>0))return fieldError('ewWeight','Indique un poids valide, en grammes.');
+      return {d,w};
+    }});
+  if(!r)return;
+  if(r==='delete'){
+    const removed=p.weighings.splice(idx,1)[0];
+    if(!p.completed&&p.dryingStarted)p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays);
+    save();openPiece(id);
+    showToast(`🗑️ Pesée du ${formatDate(removed.date)} supprimée`,{action:'Annuler',onAction:()=>{p.weighings.push(removed);normalizePiece(p);if(!p.completed&&p.dryingStarted)p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays);save('↩️ Pesée restaurée');if(currentPieceId===p.id)openPiece(id);}});
+    return;
+  }
+  if(st==='p0'){p.dryingStartWeight=r.w;p.dryingStartDate=r.d;}
+  if(st==='salt'){p.weight=r.w;p.date=r.d;}
+  x.date=r.d;x.weight=r.w;x.editedAt=today();normalizePiece(p);
+  if(!p.completed&&p.dryingStarted)p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays);
+  save('✅ Pesée corrigée');openPiece(id);
+}
+async function startDrying(id){
+  const p=findPiece(id);if(!p)return;clearErrors($('detail'));
+  const date=$('exitDate').value,w=num($('exitWeight').value),first=$('exitFirstWeigh').value;
+  if(!date)return fieldError('exitDate','Indique la date de sortie de salaison.');
+  if(date>today())return fieldError('exitDate','La date ne peut pas être dans le futur.');
+  if(p.date&&date<p.date)return fieldError('exitDate',`La sortie doit être après la mise en sel (${formatDate(p.date)}).`);
+  if(!(w>0))return fieldError('exitWeight','Pèse la pièce et indique son poids, en grammes.');
+  if(first&&first<date)return fieldError('exitFirstWeigh','La première pesée doit être après la sortie.');
+  if(w>Number(p.weight)*1.02&&!(await askConfirm({title:'Vérifie le poids',text:`${fmtW(w)} est plus lourd que le poids initial (${fmtW(p.weight)}). Enregistrer quand même ?`,ok:'Enregistrer quand même',cancel:'Corriger'}))){$('exitWeight').focus();return;}
+  p.recipeId=$('exitRecipe').value||null;p.season=$('exitSeason').value.trim();
+  const r=recipes.find(x=>String(x.id)===String(p.recipeId));
+  if(r&&!p.dryTarget&&r.dryTarget)p.dryTarget=r.dryTarget;
+  p.weighings.push({date,weight:w});
+  p.dryingStartWeight=w;p.dryingStartDate=date;p.dryingStarted=true;normalizePiece(p);
+  p.nextWeighingDate=first||addDays(date,p.weighIntervalDays);
+  save('✅ Sortie de salaison enregistrée · P0 = '+fmtW(w));openPiece(id);
+}
+
+/* ---------- Fin de pièce : résultat et verdict ---------- */
+async function finishDialog(id,editOnly){
+  const p=findPiece(id);if(!p)return;const i=pieceInfo(p);
+  const rating=[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" ${Number(p.rating)===n?'checked':''}><span aria-label="${n} sur 5">${n} ★</span></label>`).join('');
+  const r=await openDialog(`<h2 id="dlgTitle">${editOnly?'📝 Résultat de la pièce':'✅ Terminer « '+esc(p.name)+' »'}</h2>
+    ${editOnly?'':`<div class="row"><div><label for="fwWeight">Poids final (g)</label><input id="fwWeight" type="text" inputmode="decimal" value="${i.w}"></div><div><label for="fwDate">Date de fin</label><input id="fwDate" type="date" value="${today()}" min="${p.dryingStartDate||''}" max="${today()}"></div></div><p class="hint">Objectif ${p.dryTarget?p.dryTarget+' %':'non défini'} · perte actuelle ${fmtPct(i.loss)}.</p>`}
+    <label>Ta note</label><div class="rating" role="radiogroup" aria-label="Note sur 5">${rating}</div>
+    <label for="fwVerdict">Ton avis pour la prochaine fois</label><textarea id="fwVerdict" rows="3" placeholder="Goût, texture, sel, ce que tu changerais…">${esc(p.verdict||'')}</textarea>
+    <label class="check"><input type="checkbox" id="fwRedo" ${p.redo?'checked':''}>Je la referais telle quelle</label>
+    ${editOnly?'':`<label class="check"><input type="checkbox" id="fwRecipe">Garder ses réglages comme recette</label>`}
+    <div class="actions"><button type="submit">${editOnly?'💾 Enregistrer':'✅ Terminer la pièce'}</button><button type="button" class="secondary" data-cancel>Annuler</button></div>`,
+    {onSubmit:f=>{
+      const out={rating:Number((f.querySelector('input[name=rating]:checked')||{}).value)||null,verdict:$('fwVerdict').value.trim(),redo:$('fwRedo').checked};
+      if(!editOnly){
+        out.w=num($('fwWeight').value);out.d=$('fwDate').value;out.keep=$('fwRecipe').checked;
+        if(!(out.w>0))return fieldError('fwWeight','Indique le poids final, en grammes.');
+        if(!out.d)return fieldError('fwDate','Indique la date de fin.');
+        if(out.d>today())return fieldError('fwDate','La date ne peut pas être dans le futur.');
+      }
+      return out;
+    },init:f=>{const el=f.querySelector('#fwWeight')||f.querySelector('#fwVerdict');el&&el.focus();}});
+  if(!r)return;
+  p.rating=r.rating;p.verdict=r.verdict;p.redo=r.redo;
+  if(!editOnly){
+    const last=lastW(p);
+    if(!last||Number(last.weight)!==r.w||last.date!==r.d){
+      if(last&&last.date===r.d&&last.final)last.weight=r.w;else p.weighings.push({date:r.d,weight:r.w,final:true});
+    }
+    normalizePiece(p);
+    p.completed=true;p.completedDate=r.d;p.nextWeighingDate=null;
+    if(r.keep)recipes.unshift(recipeFromPiece(p));
+  }
+  save(editOnly?'✅ Résultat enregistré':r.keep?'✅ Pièce terminée · recette enregistrée':'✅ Pièce terminée');openPiece(id);
+}
+function recipeFromPiece(p){
+  const base=recipes.find(x=>String(x.id)===String(p.recipeId));
+  const loss=pieceInfo(p).loss;
+  return {id:Date.now(),name:`${p.type} · ${p.name}`,type:p.type,
+    ingredients:[base?.ingredients,p.season?'Assaisonnement : '+p.season:''].filter(Boolean).join('\n'),
+    method:p.method||'',protocol:p.saltProtocol||'',duration:p.duration||null,dryTarget:p.dryTarget||null,weighInterval:p.weighIntervalDays||null,
+    notes:`Tirée de « ${p.name} », terminée le ${formatDate(p.completedDate)} · perte ${fmtPct(loss)}${p.rating?' · '+stars(p.rating):''}${p.verdict?' · '+p.verdict:''}`};
+}
+function reopenPiece(id){
+  const p=findPiece(id);if(!p)return;
+  p.completed=false;p.completedDate=null;
+  p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays||7);
+  save('↩️ Pièce réouverte');openPiece(id);
+}
+
+/* ---------- Dupliquer / refaire ---------- */
+function duplicatePiece(id){
+  const p=findPiece(id);if(!p)return;
+  clearNewForm(true);
+  $('recipe').value=recipes.some(r=>String(r.id)===String(p.recipeId))?String(p.recipeId):'';
+  $('type').value=TYPES.includes(p.type)?p.type:'Autre';
+  $('name').value=nextAutoName($('type').value);
+  if(METHODS.includes(p.method))$('method').value=p.method;
+  $('saltThickness').value=p.saltThickness||'';$('saltProtocol').value=p.saltProtocol||'';
+  $('duration').value=p.duration||'';syncDurationDeadline('duration');
+  $('dryTarget').value=p.dryTarget||'';$('weighInterval').value=p.weighIntervalDays||7;
+  $('protoFold').open=true;saveDraft();
+  showTab('new');
+  showToast(`📄 Réglages repris de « ${p.name} » : indique le poids.`);
+  $('weight').focus();
+}
+
+/* ---------- Modifier / supprimer ---------- */
+function updatePieceDetails(id){
+  const p=findPiece(id);if(!p)return;clearErrors($('editPanel'));
+  const name=$('editName').value.trim(),weight=num($('editInitialWeight').value),date=$('editStartDate').value;
+  if(!name)return fieldError('editName','Indique un nom de pièce.');
+  if(!(weight>0))return fieldError('editInitialWeight','Indique un poids initial valide, en grammes.');
+  if(!date)return fieldError('editStartDate','Indique la date de mise en sel.');
+  const dur=$('editDuration').value.trim()===''?null:num($('editDuration').value);
+  if(dur!==null&&!(dur>=0))return fieldError('editDuration','Indique une durée en jours.');
+  const dl=$('editDeadline').value;
+  if(dl&&dl<date)return fieldError('editDeadline','La sortie prévue doit être après la mise en sel.');
+  const dt=$('editDryTarget').value.trim()===''?null:num($('editDryTarget').value);
+  if(dt!==null&&!(dt>0&&dt<100))return fieldError('editDryTarget','Indique un pourcentage entre 0 et 99.');
+  const wi=num($('editWeighInterval').value);
+  if(!(wi>=1))return fieldError('editWeighInterval','Indique un nombre de jours, au moins 1.');
+  const th=$('editSaltThickness').value.trim()===''?null:num($('editSaltThickness').value);
+  if(th!==null&&!(th>0))return fieldError('editSaltThickness','Indique une épaisseur en cm.');
+  let p0=null,dsd=null;
+  if(p.dryingStarted){
+    p0=num($('editP0').value);dsd=$('editDryingStartDate').value;
+    if(!(p0>0))return fieldError('editP0','Indique un P0 valide, en grammes.');
+    if(!dsd)return fieldError('editDryingStartDate','Indique la date de début du séchage.');
+  }
+  // Garder les pesées « mise en sel » et « P0 » alignées sur les champs modifiés.
+  const first=p.weighings[0];
+  if(first&&weighingStage(p,first,0)==='salt'&&first.date===p.date&&Number(first.weight)===Number(p.weight)){first.date=date;first.weight=weight;}
+  if(p.dryingStarted){
+    const w0=p.weighings.find((x,k)=>weighingStage(p,x,k)==='p0');
+    if(w0){w0.weight=p0;w0.date=dsd;}
+    p.dryingStartWeight=p0;p.dryingStartDate=dsd;
+  }
+  p.name=name;p.type=$('editType').value;p.weight=weight;p.date=date;p.method=$('editMethod').value;
+  p.saltThickness=th;p.saltProtocol=$('editSaltProtocol').value.trim();p.dryTarget=dt;
+  p.notes=$('editNotes').value;p.recipeId=$('editRecipe').value||null;p.season=$('editSeason').value.trim();
+  p.duration=dur||null;p.deadline=dl||(p.duration?addDays(p.date,p.duration):null);
+  p.weighIntervalDays=Math.round(wi);
+  if(p.dryingStarted&&!p.completed)p.nextWeighingDate=$('editNextWeigh')?.value||addDays(lastW(p).date,p.weighIntervalDays);
+  normalizePiece(p);
   save('✅ Fiche modifiée');openPiece(id);
 }
-function updatePieceSettings(id){
-  let p=pieces.find(x=>x.id===id);if(!p)return;
-  let dur=Math.max(0,+$('editDuration').value||0),dl=$('editDeadline').value;
-  if(dur&&!dl)dl=addDays(p.date,dur);
-  p.duration=dur||null;p.deadline=dl||null;
-  if(p.dryingStarted){
-    p.weighIntervalDays=Math.max(1,+$('editWeighInterval').value||7);
-    p.nextWeighingDate=$('editNextWeigh').value||addDays(p.weighings.at(-1).date,p.weighIntervalDays);
-  }
-  p.notificationLog=p.notificationLog||{};
-  p.finalPhoto=p.finalPhoto||null;
-  save('✅ Modifications enregistrées');openPiece(id);
+const pendingDeletes=new Map();
+function finalizeDelete(kind,id){
+  const k=kind+':'+id;if(!pendingDeletes.has(k))return;pendingDeletes.delete(k);
+  try{if(window.CharcutSync){CharcutSync.markDeleted(kind,id);CharcutSync.onLocalSave();}}catch(e){console.warn('Synchro',e);}
 }
-function weigh(id){
-  let p=pieces.find(x=>x.id===id),w=+$('ww').value,date=$('wd').value||today();
-  if(!w)return alert('Indique le poids.');
-  if(!date)return alert('Indique la date de pesée.');
-  p.weighings.push({date,weight:w});
-  p.weighIntervalDays=Math.max(1,p.weighIntervalDays||7);
-  p.nextWeighingDate=addDays(date,p.weighIntervalDays);
-  p.notificationLog=p.notificationLog||{};
-  p.finalPhoto=p.finalPhoto||null;
-  save('✅ Pesée enregistrée');openPiece(id);
-}
-function startDrying(id){
-  let p=pieces.find(x=>x.id===id);if(!p)return;
-  const exitRecipe=$('exitRecipe')?.value||'';
-  const exitSeason=$('exitSeason')?.value?.trim()||'';
-  p.recipeId=exitRecipe||null;
-  p.season=exitSeason;
-  let current=p.weighings.at(-1)?.weight||p.weight;
-  let w=$('exitWeight')?.value;
-  if(w===undefined||w===''){w=prompt('Poids réel à la sortie de salaison (g) :',current);if(w===null)return;}
-  w=Number(w);if(!w||w<=0)return alert('Indique un poids de sortie valide.');
-  const date=$('exitDate')?.value||today();
-  if(!date)return alert('Indique une date de sortie de salaison.');
-  p.weighings.push({date,weight:w});
-  p.dryingStartWeight=w;p.dryingStartDate=date;p.dryingStarted=true;
-  p.weighIntervalDays=Math.max(1,p.weighIntervalDays||7);
-  p.nextWeighingDate=addDays(date,p.weighIntervalDays);
-  p.notificationLog=p.notificationLog||{};
-  p.finalPhoto=p.finalPhoto||null;
-  save('✅ Sortie de salaison enregistrée');openPiece(id);
+function flushDeletes(){[...pendingDeletes.keys()].forEach(k=>{const s=k.indexOf(':');finalizeDelete(k.slice(0,s),k.slice(s+1));});}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushDeletes();});
+window.addEventListener('pagehide',flushDeletes);
+async function deletePiece(id){
+  const p=findPiece(id);if(!p)return;
+  const ok=await askConfirm({title:`Supprimer « ${p.name} » ?`,text:`La pièce et ses ${p.weighings.length} pesée(s) seront supprimées, aussi sur tes autres appareils synchronisés. Tu auras 10 secondes pour annuler.`,ok:'🗑️ Supprimer',danger:true});
+  if(!ok)return;
+  const idx=pieces.indexOf(p);pieces.splice(idx,1);pendingDeletes.set('piece:'+p.id,true);
+  save();showTab(lastListTab);
+  showToast(`🗑️ « ${p.name} » supprimée`,{action:'Annuler',
+    onAction:()=>{pendingDeletes.delete('piece:'+p.id);pieces.splice(Math.min(idx,pieces.length),0,p);save('↩️ Pièce restaurée');},
+    onExpire:()=>finalizeDelete('piece',p.id)});
 }
 
-function markDryingDone(id){
-  let p=pieces.find(x=>x.id===id),w=p.weighings.at(-1).weight,date=p.weighings.at(-1).date;
-  p.dryingStartWeight=w;p.dryingStartDate=date;p.dryingStarted=true;
-  p.weighIntervalDays=Math.max(1,p.weighIntervalDays||7);
-  p.nextWeighingDate=p.nextWeighingDate||addDays(date,p.weighIntervalDays);
-  save('✅ Séchage mis à jour');openPiece(id);
-}
-
-function chooseFinalPhoto(id){
-  const input=$('finalPhotoInput');
-  if(input){input.dataset.pieceId=id;input.click();}
-}
+/* ---------- Photo finale ---------- */
+function chooseFinalPhoto(id){const input=$('finalPhotoInput');if(input){input.dataset.pieceId=id;input.click();}}
 function saveFinalPhoto(event,id){
-  const file=event.target.files?.[0];
-  if(!file)return;
-  if(!file.type.startsWith('image/'))return alert('Choisis une image.');
+  const file=event.target.files?.[0];if(!file)return;
+  if(!file.type.startsWith('image/')){showToast('⚠️ Choisis une image.');return;}
   const reader=new FileReader();
   reader.onload=()=>{
     const img=new Image();
     img.onload=()=>{
       const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height));
       const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
-      const ctx=c.getContext('2d');ctx.drawImage(img,0,0,c.width,c.height);
-      const data=c.toDataURL('image/jpeg',.78);
-      const p=pieces.find(x=>x.id===id);if(!p)return;
-      p.finalPhoto=data;
-      try{save('📸 Photo finale enregistrée');openPiece(id);}catch(e){p.finalPhoto=null;alert('La photo est trop volumineuse pour être conservée localement.');}
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      const p=findPiece(id);if(!p)return;
+      p.finalPhoto=c.toDataURL('image/jpeg',.78);
+      save('📸 Photo enregistrée');openPiece(id);
     };
-    img.onerror=()=>alert('Impossible de lire la photo.');
+    img.onerror=()=>showToast('⚠️ Impossible de lire cette photo.');
     img.src=reader.result;
   };
-  reader.readAsDataURL(file);
-  event.target.value='';
+  reader.readAsDataURL(file);event.target.value='';
 }
-function removeFinalPhoto(id){
-  const p=pieces.find(x=>x.id===id);if(!p)return;
-  if(confirm('Supprimer la photo finale de cette pièce ?')){p.finalPhoto=null;save('🗑️ Photo finale supprimée');openPiece(id);}
-}
-function completePiece(id){
-  let p=pieces.find(x=>x.id===id);if(!p)return;
-  if(!confirm('Confirmer l’arrêt du séchage et le classement de cette pièce comme terminée ? L’objectif de perte n’a pas besoin d’être atteint.'))return;
-  p.completed=true;p.completedDate=today();p.nextWeighingDate=null;
-  save('✅ Séchage arrêté — pièce terminée');openPiece(id);
-}
-function reopenPiece(id){
-  let p=pieces.find(x=>x.id===id);if(!p)return;
-  p.completed=false;p.completedDate=null;
-  p.nextWeighingDate=p.nextWeighingDate||addDays(p.weighings.at(-1).date,p.weighIntervalDays||7);
-  save('✅ Pièce réouverte');openPiece(id);
-}
-function deletePiece(id){
-  if(confirm('Supprimer cette pièce et tout son historique ?')){
-    window.CharcutSync&&CharcutSync.markDeleted('piece',id);
-    pieces=pieces.filter(p=>p.id!==id);save('✅ Pièce supprimée');showTab('dash');
+async function removeFinalPhoto(id){
+  const p=findPiece(id);if(!p)return;
+  if(await askConfirm({title:'Retirer la photo ?',text:'La photo finale de cette pièce sera retirée.',ok:'Retirer',danger:true})){
+    const old=p.finalPhoto;p.finalPhoto=null;save();openPiece(id);
+    showToast('🗑️ Photo retirée',{action:'Annuler',onAction:()=>{p.finalPhoto=old;save('↩️ Photo restaurée');if(currentPieceId===p.id)openPiece(id);}});
   }
 }
-function renderAllPieces(){
-  const box=$('allPieces');
-  if(!pieces.length){box.innerHTML='<span class="muted">Aucune pièce enregistrée.</span>';return}
-  const visible=[...pieces].sort((a,b)=>Number(b.id)-Number(a.id));
-  box.innerHTML='<table><tr><th>Pièce</th><th>Étape</th><th>Poids actuel</th><th>Dernier rappel</th><th></th></tr>'+
-    visible.map(p=>{
-      normalizePiece(p);
-      const w=p.weighings.at(-1).weight;
-      const stage=p.completed?'✅ Terminée':p.dryingStarted?'🌬️ Séchage':'🧂 Salaison';
-      const next=p.completed?'—':p.dryingStarted?(p.nextWeighingDate?formatDate(p.nextWeighingDate):'—'):(p.deadline?formatDate(p.deadline):'—');
-      return `<tr><td><b>${esc(p.name)}</b><br><span class="badge">${esc(p.type)}</span></td><td>${stage}</td><td>${w} g</td><td>${next}</td><td><button onclick="openPiece(${p.id})">Ouvrir</button></td></tr>`;
-    }).join('')+'</table>';
+</script>
+<script>
+/* ---------- Nouvelle pièce ---------- */
+const NEW_FIELDS=['recipe','name','type','weight','date','duration','deadline','method','saltThickness','saltProtocol','dryTarget','weighInterval','notes'];
+function saveDraft(){try{const d={};NEW_FIELDS.forEach(f=>d[f]=$(f).value);localStorage.setItem('charcutDraftNew',JSON.stringify(d));}catch(e){}}
+function restoreDraft(){
+  try{
+    const d=JSON.parse(localStorage.getItem('charcutDraftNew')||'null');if(!d)return;
+    NEW_FIELDS.forEach(f=>{if(d[f]!==undefined&&$(f))$(f).value=d[f];});
+    if(d.method||d.saltProtocol||d.dryTarget||d.notes||d.saltThickness)$('protoFold').open=true;
+  }catch(e){}
 }
+function clearNewForm(silent){
+  NEW_FIELDS.forEach(f=>{const el=$(f);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';});
+  $('date').value=today();$('weighInterval').value=7;$('protoFold').open=false;clearErrors($('new'));
+  try{localStorage.removeItem('charcutDraftNew');}catch(e){}
+  updateNamePlaceholder();
+  if(!silent)showToast('Formulaire vidé');
+}
+function updateNamePlaceholder(){$('name').placeholder=nextAutoName($('type').value);}
+function syncDurationDeadline(src){
+  const date=$('date').value;if(!date)return;
+  if(src==='duration'){const d=num($('duration').value);if(d>0)$('deadline').value=addDays(date,Math.round(d));}
+  else if(src==='deadline'){const dl=$('deadline').value;const n=daysBetween(date,dl);$('duration').value=dl&&n>0?n:'';}
+}
+function onTypeChange(){
+  updateNamePlaceholder();
+  if($('recipe').value)return;
+  const type=$('type').value;
+  const last=pieces.filter(p=>p.type===type).sort((a,b)=>Number(b.id)-Number(a.id))[0];
+  if(!last)return;
+  let used=false;
+  if(!$('dryTarget').value&&last.dryTarget){$('dryTarget').value=last.dryTarget;used=true;}
+  if(!$('duration').value&&last.duration){$('duration').value=last.duration;syncDurationDeadline('duration');used=true;}
+  if(last.method&&METHODS.includes(last.method)&&$('method').selectedIndex===0&&last.method!==$('method').value){$('method').value=last.method;used=true;}
+  if(String($('weighInterval').value)==='7'&&last.weighIntervalDays&&last.weighIntervalDays!==7){$('weighInterval').value=last.weighIntervalDays;used=true;}
+  if(used){saveDraft();showToast(`Réglages repris de ta dernière pièce « ${last.name} »`);}
+}
+function applyRecipeToForm(){
+  const r=recipes.find(x=>String(x.id)===String($('recipe').value));if(!r){saveDraft();return;}
+  if(TYPES.includes(r.type)){$('type').value=r.type;updateNamePlaceholder();}
+  if(METHODS.includes(r.method))$('method').value=r.method;
+  if(r.protocol)$('saltProtocol').value=r.protocol;
+  if(r.duration){$('duration').value=r.duration;syncDurationDeadline('duration');}
+  if(r.dryTarget)$('dryTarget').value=r.dryTarget;
+  if(r.weighInterval)$('weighInterval').value=r.weighInterval;
+  if(r.method||r.protocol||r.dryTarget||r.weighInterval)$('protoFold').open=true;
+  saveDraft();showToast(`🧂 Recette « ${r.name} » appliquée`);
+}
+function addPiece(){
+  clearErrors($('new'));
+  const w=num($('weight').value),startDate=$('date').value;
+  if(!(w>0))return fieldError('weight','Indique le poids initial, en grammes.');
+  if(!startDate)return fieldError('date','Indique la date de mise en sel.');
+  const durRaw=$('duration').value.trim(),duration=durRaw===''?null:num(durRaw);
+  if(duration!==null&&!(duration>0))return fieldError('duration','Indique une durée en jours.');
+  let deadline=$('deadline').value||null;
+  if(!deadline&&duration)deadline=addDays(startDate,Math.round(duration));
+  if(deadline&&deadline<startDate)return fieldError('deadline','La sortie prévue doit être après la mise en sel.');
+  const dtRaw=$('dryTarget').value.trim(),dryTarget=dtRaw===''?null:num(dtRaw);
+  if(dryTarget!==null&&!(dryTarget>0&&dryTarget<100))return fieldError('dryTarget','Indique un pourcentage entre 0 et 99.');
+  const wi=num($('weighInterval').value)||7;
+  if(!(wi>=1))return fieldError('weighInterval','Indique un nombre de jours, au moins 1.');
+  const thRaw=$('saltThickness').value.trim(),th=thRaw===''?null:num(thRaw);
+  if(th!==null&&!(th>0))return fieldError('saltThickness','Indique une épaisseur en cm.');
+  const type=$('type').value,name=$('name').value.trim()||nextAutoName(type);
+  const p=normalizePiece({
+    id:Date.now(),name,type,weight:w,date:startDate,method:$('method').value,recipeId:$('recipe').value||null,season:'',
+    saltThickness:th,saltProtocol:$('saltProtocol').value.trim(),dryTarget,notes:$('notes').value,
+    duration:duration?Math.round(duration):(deadline?daysBetween(startDate,deadline):null),deadline,
+    weighIntervalDays:Math.round(wi),nextWeighingDate:addDays(startDate,Math.round(wi)),
+    weighings:[{date:startDate,weight:w}],notificationLog:{},dryingStarted:false,completed:false
+  });
+  pieces.unshift(p);clearNewForm(true);
+  lastListTab='dash';save('✅ Pièce enregistrée');openPiece(p.id);
+}
+
+/* ---------- Recettes ---------- */
 function addRecipe(){
-  let n=$('rname').value.trim();if(!n)return alert('Indique un nom.');
-  recipes.unshift({id:Date.now(),name:n,type:$('rtype').value.trim(),ingredients:$('ring').value,notes:$('rnotes').value});
-  save('✅ Recette enregistrée');['rname','rtype','ring','rnotes'].forEach(x=>$(x).value='')
+  clearErrors($('recipes'));
+  const n=$('rname').value.trim();if(!n)return fieldError('rname','Indique un nom de recette.');
+  const opt=id=>{const v=$(id).value.trim();return v===''?null:num(v);};
+  const dur=opt('rduration'),dry=opt('rdry'),wi=opt('rinterval');
+  if(dur!==null&&!(dur>0))return fieldError('rduration','Indique une durée en jours.');
+  if(dry!==null&&!(dry>0&&dry<100))return fieldError('rdry','Indique un pourcentage entre 0 et 99.');
+  if(wi!==null&&!(wi>=1))return fieldError('rinterval','Indique un nombre de jours, au moins 1.');
+  recipes.unshift({id:Date.now(),name:n,type:$('rtype').value,ingredients:$('ring').value,notes:$('rnotes').value,method:$('rmethod').value,protocol:$('rprotocol').value.trim(),duration:dur,dryTarget:dry,weighInterval:wi});
+  ['rname','ring','rnotes','rprotocol','rduration','rdry','rinterval'].forEach(x=>$(x).value='');$('rmethod').selectedIndex=0;$('recipeFold').open=false;
+  save('✅ Recette enregistrée');
 }
 function renderRecipes(){
-  const el=$('recipeList');
-  if(!el)return;
-  el.innerHTML=recipes.length?recipes.map(r=>`<div class="recipe"><h4>${esc(r.name)} <span class="badge">${esc(r.type||'')}</span></h4>
-  <div>${esc(r.ingredients).replace(/\n/g,'<br>')}</div><small class="muted">${esc(r.notes)}</small>
-  <button class="secondary" onclick="deleteRecipe(${r.id})">Supprimer</button></div>`).join(''):'<p class="muted">Aucune recette.</p>';
+  const el=$('recipeList');if(!el)return;
+  el.innerHTML=recipes.length?recipes.map(r=>{
+    const params=[r.method,r.duration?r.duration+' j de salaison':'',r.dryTarget?'objectif '+r.dryTarget+' %':'',r.weighInterval?'pesée tous les '+r.weighInterval+' j':''].filter(Boolean).map(esc).join(' · ');
+    const used=pieces.filter(p=>String(p.recipeId)===String(r.id)).length;
+    return `<div class="recipe"><h4>${esc(r.name)} ${r.type?`<span class="badge">${esc(r.type)}</span>`:''}</h4>
+    ${params?`<div class="small muted">${params}</div>`:''}
+    ${r.ingredients?`<p style="margin:8px 0">${esc(r.ingredients).replace(/\n/g,'<br>')}</p>`:''}
+    ${r.protocol?`<p class="small" style="margin:8px 0"><b>Protocole :</b> ${esc(r.protocol).replace(/\n/g,'<br>')}</p>`:''}
+    ${r.notes?`<p class="small muted" style="margin:8px 0">${esc(r.notes)}</p>`:''}
+    ${used?`<div class="small muted">Utilisée par ${used} pièce${used>1?'s':''}</div>`:''}
+    <div class="actions"><button type="button" onclick="newPieceFromRecipe(${r.id})">➕ Nouvelle pièce avec cette recette</button><button type="button" class="secondary" onclick="deleteRecipe(${r.id})">🗑️ Supprimer</button></div></div>`;
+  }).join(''):'<p class="muted">Aucune recette pour l’instant. Termine une pièce en cochant « Garder ses réglages comme recette », ou ajoute-en une ci-dessous.</p>';
 }
-function deleteRecipe(id){
-  let used=pieces.some(p=>String(p.recipeId)===String(id));
-  let msg=used?'Cette recette est utilisée par une ou plusieurs pièces. La supprimer la laissera dans leur historique sous forme de texte libre. Continuer ?':'Supprimer cette recette ?';
-  if(confirm(msg)){window.CharcutSync&&CharcutSync.markDeleted('recipe',id);recipes=recipes.filter(r=>r.id!==id);save('✅ Recette supprimée')}
+function newPieceFromRecipe(rid){showTab('new');$('recipe').value=String(rid);applyRecipeToForm();$('weight').focus();}
+async function deleteRecipe(id){
+  const r=recipes.find(x=>String(x.id)===String(id));if(!r)return;
+  const used=pieces.some(p=>String(p.recipeId)===String(id));
+  const ok=await askConfirm({title:`Supprimer « ${r.name} » ?`,text:used?'Cette recette est liée à une ou plusieurs pièces : elles l’afficheront comme « Libre ». Tu auras 10 secondes pour annuler.':'Tu auras 10 secondes pour annuler.',ok:'🗑️ Supprimer',danger:true});
+  if(!ok)return;
+  const idx=recipes.indexOf(r);recipes.splice(idx,1);pendingDeletes.set('recipe:'+r.id,true);save();
+  showToast(`🗑️ Recette « ${r.name} » supprimée`,{action:'Annuler',
+    onAction:()=>{pendingDeletes.delete('recipe:'+r.id);recipes.splice(Math.min(idx,recipes.length),0,r);save('↩️ Recette restaurée');},
+    onExpire:()=>finalizeDelete('recipe',r.id)});
 }
 function populateRecipes(){
-  const el=$('recipe');
-  if(!el)return;
-  el.innerHTML='<option value="">— recette libre —</option>'+recipes.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  const el=$('recipe');if(!el)return;const cur=el.value;
+  el.innerHTML=recipeOptions(cur,recipes.length?'— aucune —':'— aucune recette enregistrée —');
 }
+
+/* ---------- Export / import ---------- */
 function exportData(){
-  let data={pieces,recipes,version:6.5,exportedAt:new Date().toISOString()};
-  let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='charcut-tracker-sauvegarde-v6.json';a.click();
+  const data={pieces,recipes,version:'6.12',exportedAt:new Date().toISOString()};
+  const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`charcut-tracker-${today()}.json`;
+  document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  try{localStorage.setItem('charcutLastExport',today());}catch(e){}
+  renderDataStatus();
+  showToast(`📤 Export : ${pieces.length} pièce${pieces.length>1?'s':''}, ${recipes.length} recette${recipes.length>1?'s':''}`);
 }
 function importData(e){
-  let f=e.target.files[0];if(!f)return;
-  let r=new FileReader();
-  r.onload=()=>{
-    try{
-      let d=JSON.parse(r.result);
-      if(!Array.isArray(d.pieces)||!Array.isArray(d.recipes))throw new Error('structure');
-      pieces=d.pieces.map(normalizePiece);recipes=d.recipes;
-      save();alert('Import réussi. Les pièces et recettes ont été restaurées.');
-    }catch{alert('Fichier invalide ou structure non reconnue.')}
+  const f=e.target.files[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=async()=>{
     e.target.value='';
+    let d;
+    try{d=JSON.parse(reader.result);if(!Array.isArray(d.pieces)||!Array.isArray(d.recipes))throw new Error('structure');}
+    catch(err){showToast('⚠️ Fichier non reconnu : choisis un export Charcut’ Tracker (.json).');return;}
+    const lp=new Set(pieces.map(p=>String(p.id))),lr=new Set(recipes.map(r=>String(r.id)));
+    const newP=d.pieces.filter(p=>!lp.has(String(p.id))).length,sameP=d.pieces.length-newP;
+    const newR=d.recipes.filter(r=>!lr.has(String(r.id))).length,sameR=d.recipes.length-newR;
+    const when=d.exportedAt?new Date(d.exportedAt).toLocaleString('fr-FR'):'date inconnue';
+    const mode=await openDialog(`<h2 id="dlgTitle">📥 Importer ce fichier ?</h2>
+      <p>Export du <b>${esc(when)}</b> : ${d.pieces.length} pièce(s), ${d.recipes.length} recette(s).<br>Sur cet appareil : ${pieces.length} pièce(s), ${recipes.length} recette(s).</p>
+      <ul><li>${newP} nouvelle(s) pièce(s) et ${newR} nouvelle(s) recette(s) seront ajoutées.</li><li>${sameP} pièce(s) et ${sameR} recette(s) existent déjà ici.</li></ul>
+      ${sameP||sameR?`<label class="check"><input type="radio" name="mode" value="keep" checked>Garder mes versions actuelles (recommandé)</label><label class="check"><input type="radio" name="mode" value="file">Remplacer par les versions du fichier</label>`:''}
+      <p class="hint">Rien n’est supprimé. Tu pourras annuler pendant 10 secondes.</p>
+      <div class="actions"><button type="submit">📥 Importer</button><button type="button" class="secondary" data-cancel>Annuler</button></div>`,
+      {onSubmit:fm=>(fm.querySelector('input[name=mode]:checked')||{value:'keep'}).value});
+    if(!mode)return;
+    const snapshot=structuredClone({pieces,recipes});
+    const merge=(list,incoming,norm)=>{incoming.forEach(x=>{const i=list.findIndex(y=>String(y.id)===String(x.id));if(i<0)list.push(norm(x));else if(mode==='file')list[i]=norm(x);});};
+    merge(pieces,d.pieces,normalizePiece);merge(recipes,d.recipes,x=>x);
+    pieces.sort((a,b)=>Number(b.id)-Number(a.id));
+    save();showTab('dash');
+    showToast(`📥 Import : ${newP} pièce(s) ajoutée(s)${mode==='file'&&sameP?', '+sameP+' remplacée(s)':''}`,{action:'Annuler',onAction:()=>{pieces=snapshot.pieces.map(normalizePiece);recipes=snapshot.recipes;save('↩️ Import annulé');}});
   };
-  r.readAsText(f);
+  reader.readAsText(f);
 }
-initStorage().catch(e=>{pieces=readLocalArray('charcutPieces').map(normalizePiece);recipes=readLocalArray('charcutRecipes');render();renderRecipes();populateRecipes();})
-  .then(()=>{try{window.CharcutSync&&CharcutSync.start();}catch(e){console.warn('Synchro indisponible',e);}});
+
+/* ---------- Démarrage ---------- */
+$('date').value=today();
+$('new').addEventListener('input',saveDraft);$('new').addEventListener('change',saveDraft);
+$('date').addEventListener('input',()=>{if($('duration').value)syncDurationDeadline('duration');});
+window.addEventListener('online',renderDataStatus);window.addEventListener('offline',renderDataStatus);
+initStorage().catch(e=>{console.warn('Initialisation',e);pieces=readLocalArray('charcutPieces').map(normalizePiece);recipes=readLocalArray('charcutRecipes');renderAll();})
+  .then(()=>{restoreDraft();updateNamePlaceholder();try{window.CharcutSync&&CharcutSync.start();}catch(e){console.warn('Synchro indisponible',e);}renderDataStatus();});
 </script>
 <script src="sync.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
-</script></body></html>
+</script>
+</body>
+</html>
