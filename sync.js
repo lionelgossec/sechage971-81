@@ -135,7 +135,7 @@
     if(!navigator.onLine){ lastError = 'Hors ligne : les modifications seront envoyées au retour du réseau.'; updateUI(); return; }
     if(running){ again = true; return running; }
     running = (async ()=>{
-      setStatus('⏳ Synchronisation…');
+      setStatus('Synchronisation…');
       try{
         detectChanges();
         // 1) Réception
@@ -202,7 +202,7 @@
     if(session){
       $('syncEmail').textContent = session.email || '';
       const pending = Object.keys(meta.dirty).length;
-      let t = lastError ? ('⚠️ ' + lastError) : meta.lastSync ? ('✅ Synchronisé le ' + new Date(meta.lastSync).toLocaleString('fr-FR')) : 'Pas encore synchronisé.';
+      let t = lastError ? ('' + lastError) : meta.lastSync ? ('Synchronisé le ' + new Date(meta.lastSync).toLocaleString('fr-FR')) : 'Pas encore synchronisé.';
       if(pending) t += ' · ' + pending + ' modification(s) en attente';
       setStatus(t);
     }
@@ -211,18 +211,18 @@
     const email = $('syncLoginEmail').value.trim(), password = $('syncLoginPassword').value;
     const msg = $('syncLoginMsg');
     if(!email || password.length < 6){ msg.textContent = 'Indique ton email et un mot de passe d’au moins 6 caractères.'; return; }
-    msg.textContent = '⏳ …';
+    msg.textContent = 'Connexion…';
     try{
       if(signup){
         const d = await authCall('signup', { email, password });
-        if(!storeSession(d)){ msg.textContent = '📧 Compte créé. Clique sur le lien reçu par email pour le confirmer, puis reviens ici et appuie sur « Se connecter ».'; return; }
+        if(!storeSession(d)){ msg.textContent = 'Compte créé. Clique sur le lien reçu par email pour le confirmer, puis reviens ici et appuie sur « Se connecter ».'; return; }
       }else{
         storeSession(await authCall('token?grant_type=password', { email, password }));
       }
       $('syncLoginPassword').value = ''; msg.textContent = '';
       updateUI(); await sync();
     }catch(e){
-      msg.textContent = /confirm/i.test(e.message) ? '📧 Confirme d’abord ton adresse avec le lien reçu par email.' : /invalid/i.test(e.message) ? 'Email ou mot de passe incorrect.' : /already|registered/i.test(e.message) ? 'Un compte existe déjà avec cet email : appuie sur « Se connecter ».' : /fetch|network|load failed/i.test(e.message) ? 'Connexion impossible : vérifie ton réseau puis réessaie.' : ('Connexion impossible : ' + e.message);
+      msg.textContent = /confirm/i.test(e.message) ? 'Confirme d’abord ton adresse avec le lien reçu par email.' : /invalid/i.test(e.message) ? 'Email ou mot de passe incorrect.' : /already|registered/i.test(e.message) ? 'Un compte existe déjà avec cet email : appuie sur « Se connecter ».' : /fetch|network|load failed/i.test(e.message) ? 'Connexion impossible : vérifie ton réseau puis réessaie.' : ('Connexion impossible : ' + e.message);
     }
   }
   async function logout(){

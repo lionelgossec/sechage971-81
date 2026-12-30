@@ -1,13 +1,13 @@
 {
-  "name": "Charcut’ Tracker V6.12",
+  "name": "Charcut’ Tracker V7.0",
   "short_name": "Charcut’ Tracker",
   "id": "./?app=charcut-v692-secure",
   "description": "Suivi des salaisons, séchages, recettes, pesées, rappels et objectifs.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f1ec",
-  "theme_color": "#2f2924",
+  "background_color": "#191210",
+  "theme_color": "#191210",
   "lang": "fr-FR",
   "icons": [
     {

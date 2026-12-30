@@ -22,7 +22,7 @@ Un carnet de bord personnel de salaison/séchage, pas un guide ni une app grand 
 - Recettes réutilisables : ingrédients et quantités, méthode, notes/source, protocole/résultat retenu.
 
 ## Capabilities and Constraints
-- PWA en un seul `index.html` (+ `sw.js`, `sync.js`, `manifest.webmanifest`, `icon.svg`), sans framework ni build, déployée sur GitHub Pages à chaque push sur `main`.
+- PWA en un seul `index.html` (+ `sw.js`, `sync.js`, `visuals.js`, `fonts/`, `manifest.webmanifest`, `icon.svg`), sans framework ni build, déployée sur GitHub Pages à chaque push sur `main`.
 - Hors ligne d'abord : données en localStorage, copiées dans IndexedDB ; export/import JSON.
 - Synchronisation entre appareils via Supabase (compte email + mot de passe) ; seules les suppressions explicites créent des suppressions côté serveur.
 - La perte de données est le risque n°1 : toute évolution doit préserver les données existantes et leur historique.
@@ -30,7 +30,8 @@ Un carnet de bord personnel de salaison/séchage, pas un guide ni une app grand 
 
 ## Brand Commitments
 - Nom : « Charcut' Tracker », numéro de version affiché dans le titre.
-- Voix : tutoiement, phrases courtes, emojis en tête des titres et actions (🥩, 🧂, 🌬️, ⚖️, 📸…).
+- Voix : tutoiement, phrases courtes, sans emoji (icônes au trait dans les onglets).
+- Deux styles au choix, « Séchoir » (par défaut) et « Frise », réglés par appareil dans « Données, sauvegarde et style ».
 - Avertissement sécurité permanent : l'app ne certifie pas qu'une viande est sûre ; renvoi aux recommandations officielles du Ministère de l'Agriculture.
 
 ## Evidence on Hand
