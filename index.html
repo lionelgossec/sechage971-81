@@ -2,53 +2,73 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2f2924"><meta name="description" content="Suivi des salaisons, séchages, recettes et pertes de poids."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Charcut' Tracker V6.12</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#191210"><meta name="description" content="Suivi des salaisons, séchages, recettes et pertes de poids."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>try{document.documentElement.dataset.style=localStorage.getItem('charcutStyle')==='frise'?'frise':'sechoir'}catch(e){document.documentElement.dataset.style='sechoir'}</script>
+<title>Charcut' Tracker V7.0</title>
 <style>
-/* V6.12 — « Le carnet du saloir » : voir DESIGN.md */
+/* V7.0 — deux styles, « Séchoir » et « Frise » : voir DESIGN.md */
+@font-face{font-family:Archivo;src:url(fonts/archivo-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");font-weight:700 900;font-display:swap}
 :root{
-  --espresso:#2f2924;--walnut:#6b4f3a;--walnut-deep:#5a4231;--parchment:#f4f1ec;--surface:#fff;--surface-warm:#faf8f5;--metric-well:#f8f5f1;--sand:#eee7e0;--sand-deep:#e4dbd2;
-  --ink:#27231f;--ink-soft:#332b25;--muted:#6f6760;--hairline:#e7dfd7;--field-stroke:#a89c90;
-  --cure-amber:#9a7047;--notice-cream:#f8f3e8;--notice-stroke:#e8dcc4;--drying-green:#2f6f58;--ok-green:#26704a;--danger-red:#a13b30;
-  --today-bg:#fff0c2;--today-ink:#713b00;--today-stroke:#e0b94a;--late-bg:#fce4e4;--late-ink:#861515;--late-stroke:#e39c9c;--target-bg:#e2f2e7;--target-ink:#205b37;--target-stroke:#9fd0ae;
-  --salting-bg:#f4e9d3;--salting-ink:#80501a;--drying-bg:#e1eee7;--drying-ink:#245b43;--toast-forest:#18352b;
-  --font:system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+  --header:#191210;--header-ink:#f3e9e2;--focus:#f3e9e2;--action:#f0a35e;--action-hover:#ffb877;--on-action:#231108;--link:#f0a35e;--active:#f3e9e2;
+  --parchment:#191210;--surface:#261b18;--surface-warm:#2d211d;--metric-well:#1e1513;--field-bg:#191210;--sand:#3a2c27;--sand-deep:#4a3832;--tabs:#120c0b;
+  --ink:#f3e9e2;--ink-soft:#f3e9e2;--muted:#b9a79d;--hairline:#3f302a;--field-stroke:#947e73;
+  --notice-cream:#2d211d;--notice-stroke:#5b4740;--curve:#f0a35e;--curve-target:#f3e9e2;--grid:#3f302a;--ok-green:#a9dfbf;--error:#ffb3a7;
+  --today-bg:#3b2a18;--today-ink:#ffd09a;--today-stroke:#8a6234;--late-bg:#4a1f1c;--late-ink:#ffc2b8;--late-stroke:#a3524a;--target-bg:#1f3329;--target-ink:#a9dfbf;--target-stroke:#3f7458;
+  --salting-bg:#ded8d3;--salting-ink:#33261f;--drying-bg:#5f1f1a;--drying-ink:#ffdcd2;--done-bg:#3a2c27;--done-ink:#d8c9bf;--toast:#f3e9e2;--toast-ink:#231108;
+  --font:Archivo,system-ui,sans-serif;--display:Archivo,system-ui,sans-serif;
+  --r-card:18px;--r-ctl:22px;--r-field:14px;--r-tile:14px;--shadow:none;--bw:1px;
   --tabbar-h:64px;
+}
+html[data-style="frise"]{
+  color-scheme:light;
+  --header:#7c1229;--header-ink:#fff;--focus:#1a1416;--action:#1a1416;--action-hover:#3a2f32;--on-action:#fff;--link:#7c1229;--active:#7c1229;
+  --parchment:#fff;--surface:#fff;--surface-warm:#f7f4f5;--metric-well:#f7f4f5;--field-bg:#fff;--sand:#ece7e8;--sand-deep:#ddd5d7;--tabs:#fff;
+  --ink:#1a1416;--ink-soft:#1a1416;--muted:#665a5d;--hairline:#e4dfe0;--field-stroke:#1a1416;
+  --notice-cream:#f7f4f5;--notice-stroke:#cfc6c8;--curve:#7c1229;--curve-target:#1a1416;--grid:#e4dfe0;--ok-green:#205b37;--error:#9b1c12;
+  --today-bg:#f9e3e5;--today-ink:#6b0f23;--today-stroke:#7c1229;--late-bg:#fff;--late-ink:#1a1416;--late-stroke:#1a1416;--target-bg:#e2f2e7;--target-ink:#205b37;--target-stroke:#205b37;
+  --salting-bg:#fff;--salting-ink:#7c1229;--drying-bg:#7c1229;--drying-ink:#fff;--done-bg:#ece7e8;--done-ink:#4d4245;--toast:#1a1416;--toast-ink:#fff;
+  --font:Barlow,system-ui,sans-serif;--display:"Barlow Condensed","Arial Narrow",sans-serif;
+  --r-card:0;--r-ctl:0;--r-field:0;--r-tile:0;--bw:2px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{font-family:var(--font);margin:0;background:var(--parchment);color:var(--ink);line-height:1.45;font-variant-numeric:tabular-nums}
-::selection{background:#e6d3bd;color:var(--ink)}
-input,textarea{caret-color:var(--walnut)}
-a{color:var(--walnut);text-underline-offset:3px}
-:focus-visible{outline:2px solid var(--espresso);outline-offset:2px}
+::selection{background:var(--action);color:var(--on-action)}
+input,textarea{caret-color:var(--link)}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 h2{font-size:21px;margin:0 0 12px;line-height:1.25}h3{font-size:17px;margin:22px 0 10px;line-height:1.3}
 p{max-width:70ch}
 
 /* En-tête */
-header{background:var(--espresso);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:var(--header);color:var(--header-ink);padding:calc(14px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 header h1{margin:0;font-size:22px;line-height:1.2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-header .version{font-size:12px;font-weight:600;color:#d9cfc5;background:#463d36;border-radius:999px;padding:3px 8px}
-.status-chip{flex:none;width:auto;min-height:44px;margin:0;padding:6px 12px;border-radius:999px;border:1px solid #5b5049;background:#3b332d;color:#f4efe9;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
+header .version{font-size:12px;font-weight:600;color:inherit;opacity:.8;background:var(--surface)fff1f;border-radius:999px;padding:3px 8px}
+.status-chip{flex:none;width:auto;min-height:44px;margin:0;padding:6px 12px;border-radius:999px;border:1px solid #ffffff4d;background:transparent;color:inherit;font:600 13px var(--font);cursor:pointer;white-space:nowrap}
 .status-chip.warn{background:var(--today-bg);color:var(--today-ink);border-color:var(--today-stroke)}
 .status-chip.bad{background:var(--late-bg);color:var(--late-ink);border-color:var(--late-stroke)}
 .status-chip:focus-visible{outline-color:#fff}
 
 main{max-width:1100px;margin:auto;padding:16px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom))}
-.card{background:var(--surface);border-radius:16px;padding:16px;box-shadow:0 2px 10px #0001;margin-bottom:14px}
-.muted{color:var(--muted)}.danger{color:var(--danger-red)}.ok{color:var(--ok-green)}.hidden{display:none!important}
+.card{background:var(--surface);border-radius:var(--r-card);padding:16px;margin-bottom:14px}
+.muted{color:var(--muted)}.danger{color:var(--error)}.ok{color:var(--ok-green)}.hidden{display:none!important}
 .small{font-size:13px}
 
 /* Champs */
 label{display:block;font-size:13px;font-weight:650;margin:12px 0 4px}
 .hint{font-size:12px;color:var(--muted);margin-top:4px}
-input,select,textarea{width:100%;min-height:44px;padding:10px;border:1px solid var(--field-stroke);border-radius:9px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+input,select,textarea{width:100%;min-height:44px;padding:10px;border:var(--bw) solid var(--field-stroke);border-radius:var(--r-field);font:inherit;font-size:16px;background:var(--field-bg);color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
-input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--danger-red);background:#fff8f7}
-.field-error{color:var(--late-ink);font-size:13px;font-weight:650;margin-top:4px}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--error);background:var(--field-bg)}
+.field-error{color:var(--error);font-size:13px;font-weight:650;margin-top:4px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row>div{min-width:0}
-details.fold{border:1px solid var(--hairline);border-radius:12px;padding:0 14px;margin:16px 0;background:var(--surface-warm)}
+details.fold{border:1px solid var(--hairline);border-radius:var(--r-tile);padding:0 14px;margin:16px 0;background:var(--surface-warm)}
 details.fold>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;list-style:none}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--muted);transition:transform .15s ease}
@@ -56,37 +76,37 @@ details.fold[open]>summary::after{transform:rotate(90deg)}
 details.fold[open]{padding-bottom:14px}
 
 /* Boutons */
-button{width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:9px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;background:var(--walnut);color:#fff}
-button:hover{background:var(--walnut-deep)}
+button{width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:var(--r-ctl);font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px;background:var(--action);color:var(--on-action)}
+button:hover{background:var(--action-hover)}
 button.secondary{background:var(--sand);color:var(--ink-soft)}button.secondary:hover{background:var(--sand-deep)}
-button.ghost{background:transparent;color:var(--walnut);border:1px solid var(--field-stroke)}button.ghost:hover{background:var(--surface-warm)}
-button.danger-btn{background:#fff;color:var(--late-ink);border:1px solid var(--late-stroke)}button.danger-btn:hover{background:var(--late-bg)}
-button.link{width:auto;min-height:44px;margin:0;padding:8px 4px;background:none;color:var(--walnut);font-weight:650;text-decoration:underline;text-underline-offset:3px}
-button.link:hover{background:none;color:var(--espresso)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--field-stroke)}button.ghost:hover{background:var(--surface-warm)}
+button.danger-btn{background:transparent;color:var(--error);border:1px solid var(--late-stroke)}button.danger-btn:hover{background:var(--late-bg)}
+button.link{width:auto;min-height:44px;margin:0;padding:8px 4px;background:none;color:var(--link);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+button.link:hover{background:none;color:var(--ink)}
 .actions{display:flex;gap:8px}.actions button{flex:1}
 
 /* Pastilles et badges */
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--sand);color:var(--ink-soft);font-size:12px;font-weight:600;vertical-align:middle}
 .stage-pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--sand);white-space:nowrap}
-.stage-pill.salting{background:var(--salting-bg);color:var(--salting-ink)}.stage-pill.drying{background:var(--drying-bg);color:var(--drying-ink)}.stage-pill.done{background:#e8e8e8;color:#4a4a4a}
+.stage-pill.salting{background:var(--salting-bg);color:var(--salting-ink)}.stage-pill.drying{background:var(--drying-bg);color:var(--drying-ink)}.stage-pill.done{background:var(--done-bg);color:var(--done-ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
-.chip{width:auto;min-height:40px;margin:0;padding:6px 14px;border-radius:999px;background:var(--sand);color:var(--ink-soft);font-size:14px;font-weight:650}
+.chip{width:auto;min-height:44px;margin:0;padding:6px 14px;border-radius:999px;background:var(--sand);color:var(--ink-soft);font-size:14px;font-weight:650}
 .chip b{font-weight:800;margin-left:4px}
-.chip[aria-pressed="true"]{background:var(--espresso);color:#fff}
+.chip[aria-pressed="true"]{background:var(--active);color:var(--parchment)}
 
 /* Encarts (pleine bordure + teinte, sans filet latéral) */
-.notice{background:var(--notice-cream);border:1px solid var(--notice-stroke);padding:10px 12px;border-radius:10px;font-size:14px;margin:12px 0}
-.notify{background:var(--surface-warm);border:1px solid var(--hairline);padding:10px 12px;border-radius:10px;font-size:14px}
+.notice{background:var(--notice-cream);border:1px solid var(--notice-stroke);padding:10px 12px;border-radius:var(--r-tile);font-size:14px;margin:12px 0}
+.notify{background:var(--surface-warm);border:1px solid var(--hairline);padding:10px 12px;border-radius:var(--r-tile);font-size:14px}
 .notify.ok{background:var(--target-bg);border-color:var(--target-stroke);color:var(--target-ink)}
 .notify.warn{background:var(--today-bg);border-color:var(--today-stroke);color:var(--today-ink)}
 .alert-banner{position:sticky;top:0;z-index:50;background:var(--late-bg);color:var(--late-ink);border-bottom:1px solid var(--late-stroke);padding:12px 16px;font-weight:650;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.alert-banner button{width:auto;margin:0;min-height:40px;background:var(--late-ink);color:#fff}
+.alert-banner button{width:auto;margin:0;min-height:40px;background:var(--late-ink);color:var(--late-bg)}
 
 /* Tableau de bord */
 .dash-grid{display:grid;gap:14px}
 .action-group-title{font-size:15px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
 .action-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
-.action-tile{display:flex;align-items:center;gap:10px;width:100%;margin:0;text-align:left;cursor:pointer;padding:12px;border-radius:11px;border:1px solid var(--hairline);background:var(--surface-warm);color:var(--ink);font-weight:400;line-height:1.45;transition:transform .12s cubic-bezier(.2,.8,.2,1),box-shadow .12s cubic-bezier(.2,.8,.2,1)}
+.action-tile{display:flex;align-items:center;gap:10px;width:100%;margin:0;text-align:left;cursor:pointer;padding:12px;border-radius:var(--r-tile);border:1px solid var(--hairline);background:var(--surface-warm);color:var(--ink);font-weight:400;line-height:1.45;transition:transform .12s cubic-bezier(.2,.8,.2,1),box-shadow .12s cubic-bezier(.2,.8,.2,1)}
 .action-tile:hover{box-shadow:0 3px 10px #0000001a;transform:translateY(-1px);background:var(--surface-warm)}
 .action-tile:active{transform:none}
 .action-tile .action-body{flex:1;min-width:0}.action-tile .action-label{font-size:11px;font-weight:850;letter-spacing:.04em;margin-bottom:3px}.action-tile .action-go{font-size:22px;opacity:.55;flex:none}
@@ -95,7 +115,7 @@ button.link:hover{background:none;color:var(--espresso)}
 
 /* Lignes de pièces (liste compacte) */
 .piece-list{display:grid;gap:8px}
-.piece-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;margin:0;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--hairline);background:#fff;color:var(--ink);font-weight:400;cursor:pointer}
+.piece-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;width:100%;margin:0;text-align:left;padding:12px 14px;border-radius:var(--r-tile);border:1px solid var(--hairline);background:var(--surface);color:var(--ink);font-weight:400;cursor:pointer}
 .piece-row:hover{background:var(--surface-warm);box-shadow:0 2px 8px #00000012}
 .piece-row .pr-name{font-weight:800;font-size:16px;overflow-wrap:anywhere}
 .piece-row .pr-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
@@ -103,91 +123,91 @@ button.link:hover{background:none;color:var(--espresso)}
 .piece-row .pr-figure small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
 .piece-row .pr-progress{grid-column:1/-1}
 .piece-row.today{border-color:var(--today-stroke)}.piece-row.late{border-color:var(--late-stroke)}.piece-row.target{border-color:var(--target-stroke)}
-.progress-track{height:7px;border-radius:10px;background:#e9e2db;overflow:hidden}.progress-fill{height:100%;background:var(--drying-green);border-radius:10px}
-.stars{color:#b7791f;letter-spacing:1px}
+.progress-track{height:7px;border-radius:var(--r-tile);background:var(--sand);overflow:hidden}.progress-fill{height:100%;background:var(--curve);border-radius:var(--r-tile)}
+.stars{color:var(--link);letter-spacing:1px}
 
 /* Fiche pièce */
 .sheet-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;background:var(--parchment);margin:-16px -16px 12px;padding:8px 12px;border-bottom:1px solid var(--hairline)}
-.sheet-head .back{width:auto;margin:0;padding:8px 12px;background:transparent;color:var(--walnut);font-weight:700}
+.sheet-head .back{width:auto;margin:0;padding:8px 12px;background:transparent;color:var(--link);font-weight:700}
 .sheet-head .back:hover{background:var(--sand)}
 .sheet-head .sh-title{margin:0;font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
 .piece-title-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .piece-title-line h2{margin:0}
 .stage-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.metric{background:var(--metric-well);border-radius:12px;padding:12px;min-width:0}
+.metric{background:var(--metric-well);border-radius:var(--r-tile);padding:12px;min-width:0}
 .metric .big{font-size:24px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .metric .muted{font-size:13px}
-.status-line{border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0;background:var(--surface-warm);border:1px solid var(--hairline)}
+.status-line{border-radius:var(--r-tile);padding:10px 12px;font-size:14px;margin:12px 0;background:var(--surface-warm);border:1px solid var(--hairline)}
 .status-line.today{background:var(--today-bg);border-color:var(--today-stroke);color:var(--today-ink)}.status-line.late{background:var(--late-bg);border-color:var(--late-stroke);color:var(--late-ink)}.status-line.target{background:var(--target-bg);border-color:var(--target-stroke);color:var(--target-ink)}
-.moment{border:2px solid var(--walnut);border-radius:14px;padding:4px 14px 14px;margin:16px 0;background:#fff}
+.moment{border-radius:var(--r-tile);padding:4px 14px 16px;margin:16px 0;background:var(--metric-well)}
 .moment h3{margin-top:12px}
 .chart-wrap{position:relative;width:100%;height:220px}
-.chart-wrap canvas{width:100%;height:100%;display:block;border:1px solid var(--hairline);border-radius:10px;background:#fff}
-.target-legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.target-chip{font-size:12px;border:1px solid #ddd3c9;border-radius:16px;padding:4px 8px;background:var(--surface-warm)}
+.chart-wrap canvas{width:100%;height:100%;display:block;border:1px solid var(--hairline);border-radius:var(--r-tile);background:var(--surface)}
+.target-legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.target-chip{font-size:12px;border:1px solid var(--hairline);border-radius:16px;padding:4px 8px;background:var(--surface-warm)}
 .history{display:grid;gap:6px;margin-top:8px}
-.history-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;width:100%;margin:0;padding:10px 12px;border-radius:10px;border:1px solid var(--hairline);background:#fff;color:var(--ink);font-weight:400;text-align:left;font-size:15px}
+.history-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;width:100%;margin:0;padding:10px 12px;border-radius:var(--r-tile);border:1px solid var(--hairline);background:var(--surface);color:var(--ink);font-weight:400;text-align:left;font-size:15px}
 .history-row:hover{background:var(--surface-warm)}
 .history-row .h-stage{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
 .history-row .h-w{font-weight:800}
 .history-row .h-loss{color:var(--muted);min-width:56px;text-align:right}
-.history-row .h-edit{color:var(--walnut);font-size:13px}
-.result-card{border:1px solid var(--target-stroke);background:var(--target-bg);color:var(--target-ink);border-radius:14px;padding:14px;margin:12px 0}
+.history-row .h-edit{color:var(--link);font-size:13px}
+.result-card{border:1px solid var(--target-stroke);background:var(--target-bg);color:var(--target-ink);border-radius:var(--r-tile);padding:14px;margin:12px 0}
 .result-card .rc-figs{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:18px;margin:6px 0}
 .result-card .rc-figs small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .detail-list{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
 .detail-list dt{font-weight:700}.detail-list dd{margin:0;overflow-wrap:anywhere}
-.edit-panel{border:1px solid var(--field-stroke);border-radius:12px;padding:14px;margin:12px 0;background:#fcfaf8}
-.danger-zone{border:1px solid var(--late-stroke);border-radius:12px;padding:12px 14px;margin-top:18px;background:#fffafa}
-.danger-zone h4{margin:0 0 4px;color:var(--late-ink)}
+.edit-panel{border:1px solid var(--field-stroke);border-radius:var(--r-tile);padding:14px;margin:12px 0;background:var(--surface)}
+.danger-zone{border:1px solid var(--late-stroke);border-radius:var(--r-tile);padding:12px 14px;margin-top:18px;background:transparent}
+.danger-zone h4{margin:0 0 4px;color:var(--error)}
 
 /* Recettes */
-.recipe{border:1px solid var(--hairline);border-radius:12px;padding:12px 14px;margin:10px 0;background:#fff}.recipe h4{margin:0 0 6px;font-size:16px}
+.recipe{border:1px solid var(--hairline);border-radius:var(--r-tile);padding:12px 14px;margin:10px 0;background:var(--surface)}.recipe h4{margin:0 0 6px;font-size:16px}
 
 /* Données */
 .data-status{font-size:15px;margin:0 0 6px}
 
 /* Barre d'onglets en bas (pouce) */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#fffdfb;border-top:1px solid var(--hairline);box-shadow:0 -2px 12px #0000000d}
-.tabbar button{margin:0;min-height:52px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--muted);font-size:12px;font-weight:650;border-radius:12px}
-.tabbar button .ti{font-size:20px;line-height:1}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--tabs);border-top:1px solid var(--hairline)}
+.tabbar button{margin:0;min-height:52px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--muted);font-size:12px;font-weight:650;border-radius:var(--r-tile)}
+.tabbar .ti{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button:hover{background:var(--surface-warm)}
-.tabbar button[aria-current="page"]{background:var(--sand);color:var(--espresso);font-weight:800}
-.tabbar button.new{background:var(--walnut);color:#fff}
-.tabbar button.new[aria-current="page"]{background:var(--espresso);color:#fff}
+.tabbar button{position:relative;font-size:13px;border-radius:0}
+.tabbar button[aria-current="page"]{color:var(--active);font-weight:700}
+.tabbar button[aria-current="page"]::before{content:"";position:absolute;top:-7px;left:0;right:0;height:3px;background:var(--active)}
 .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:8px 0 0}
 
 /* Dialogue */
-dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);color:var(--ink);box-shadow:0 12px 40px #0000004d}
-dialog::backdrop{background:#1f1a1699}
+dialog{border:1px solid var(--hairline);border-radius:var(--r-card);background:var(--surface);padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);color:var(--ink);box-shadow:0 12px 40px #0000004d}
+dialog::backdrop{background:#000000a6}
 dialog .dlg-body{padding:18px}
 dialog h2{margin-top:0}
 .rating{display:flex;gap:6px}
 .rating label{margin:0;flex:1;min-width:0}
 .rating input{position:absolute;opacity:0;width:1px;height:1px}
-.rating span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--field-stroke);border-radius:9px;font-size:18px;cursor:pointer;background:#fff}
+.rating span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--field-stroke);border-radius:var(--r-tile);font-size:18px;cursor:pointer;background:var(--surface)}
 .rating input:checked+span{background:var(--today-bg);border-color:var(--today-stroke);color:var(--today-ink);font-weight:800}
-.rating input:focus-visible+span{outline:2px solid var(--espresso);outline-offset:2px}
+.rating input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
 .check{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px;min-height:44px;margin:6px 0}
-.check input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--walnut)}
+.check input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--link)}
 
 /* Toast */
-.toast{position:fixed;left:50%;bottom:calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--toast-forest);color:#fff;padding:10px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.22);font-weight:700;z-index:9999;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);display:flex;align-items:center;gap:12px}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--toast);color:var(--toast-ink);padding:10px 16px;border-radius:var(--r-tile);box-shadow:0 8px 30px rgba(0,0,0,.22);font-weight:700;z-index:9999;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 32px);display:flex;align-items:center;gap:12px}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{width:auto;margin:0;min-height:36px;padding:6px 12px;background:#fff;color:var(--toast-forest)}
+.toast button{width:auto;margin:0;min-height:36px;padding:6px 12px;background:var(--toast-ink);color:var(--toast)}
 
 @media(min-width:900px){
   .dash-grid{grid-template-columns:3fr 2fr;align-items:start}
   .tabbar{position:sticky;top:0;bottom:auto;max-width:1100px;margin:0 auto;padding:8px 16px;border:0;box-shadow:none;background:var(--parchment);grid-template-columns:repeat(4,auto);justify-content:start}
   .tabbar button{flex-direction:row;gap:8px;min-height:44px;padding:8px 16px;font-size:15px}
-  .tabbar button .ti{font-size:17px}
+  .tabbar .ti{width:20px;height:20px}
   main{padding-bottom:40px}
   .toast{bottom:24px}
   .sheet-head{top:60px}
 }
 @media(max-width:600px){
   main{padding:10px 10px calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom))}
-  .card{padding:13px;border-radius:13px}
-  .sheet-head{margin:-13px -13px 12px;border-radius:13px 13px 0 0}
+  .card{padding:14px}
+  .sheet-head{margin:-14px -14px 12px;border-radius:var(--r-card) var(--r-card) 0 0}
   header h1{font-size:19px}
   .actions{flex-direction:column;gap:0}
   .metric .big{font-size:21px}
@@ -195,42 +215,110 @@ dialog h2{margin-top:0}
   .history-row .h-stage{grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* ===== V7.0 : éléments propres aux deux styles ===== */
+h2,h3,.sh-title,.pr-name,.pr-figure,.big,.rc-figs{font-family:var(--display)}
+.sheet-head{background:var(--surface)}
+/* Séchoir */
+.rack{overflow-x:auto;margin:0 -10px 6px;scrollbar-width:none;background:linear-gradient(#c8b4a3 0 3px,#8f7a6b 3px 9px,transparent 9px)}
+.rack::-webkit-scrollbar{display:none}
+.rack-in{display:flex;width:max-content;min-width:100%;justify-content:space-evenly;padding:4px 6px 0}
+.rack-item{width:132px;flex:none;margin:0;padding:0 2px 12px;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;font-weight:400;line-height:1.3;border-radius:0 0 14px 14px}
+.rack-item:hover{background:#ffffff0a}
+.rk-pct{font-size:26px;letter-spacing:-.02em;line-height:1.1;margin-top:8px}.rk-name{font-size:15px;font-weight:650;margin-top:3px;overflow-wrap:anywhere}.rk-sub{font-size:14px;color:var(--muted)}
+.todo-row{display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:10px 0;background:none;color:var(--ink);text-align:left;font-weight:400;border-top:1px solid var(--hairline);border-radius:0}
+.todo-row:first-child{border-top:0}.todo-row:hover{background:none}
+.todo-row .tr-t{flex:1;min-width:0}.todo-row b{display:block;font-size:17px;font-weight:650;overflow-wrap:anywhere}.todo-row small{font-size:15px;color:var(--muted)}
+.todo-row.late small{color:var(--action)}.todo-row.target small{color:var(--target-ink)}
+.todo-row .go{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:24px;font-weight:700;background:var(--ink);color:var(--on-action)}
+.todo-row.late .go{background:var(--action)}
+.salt-row{display:flex;align-items:center;gap:14px;width:100%;margin:0;padding:12px 0;background:none;color:var(--ink);text-align:left;font-weight:400;border-top:1px solid var(--hairline);border-radius:0}
+.salt-row:first-child{border-top:0}.salt-row:hover{background:none}.salt-ic{flex:none}.salt-row span{flex:1;min-width:0}.salt-row b{font-weight:650;font-size:17px}.salt-row span b{display:block;overflow-wrap:anywhere}.salt-row small{font-size:15px;color:var(--muted)}
+.gauge{display:block;width:calc(100% + 28px);max-width:480px;margin:-12px auto 0 -14px}
+.g-bar{fill:#8f7a6b}.g-ghost{fill:#ffffff0a;stroke:#b9a79d;stroke-width:1.5;stroke-dasharray:5 5}.g-rail,.g-done{stroke:#5b4740;stroke-width:6;stroke-linecap:round}.g-done{stroke:var(--action)}.g-tick{stroke:#b9a79d;stroke-width:1.5}.g-dot{fill:var(--ink)}
+.gauge text{fill:var(--ink);font-family:var(--display)}.gauge .g-big{font-size:27px;font-weight:700;letter-spacing:-.02em}.gauge .g-mid{font-size:19px;font-weight:650;fill:var(--muted)}.gauge .g-sub{font-size:14px;fill:var(--muted)}
+/* Frise */
+html[data-style="frise"] .card{padding-left:10px;padding-right:10px}
+html[data-style="frise"] .sheet-head{margin-left:-20px;margin-right:-20px;padding-left:12px;padding-right:20px}
+html[data-style="frise"] header{padding-bottom:8px}
+html[data-style="frise"] .stage-pill,html[data-style="frise"] .badge,html[data-style="frise"] .chip{border-radius:0}
+html[data-style="frise"] .stage-pill.salting{box-shadow:inset 0 0 0 1.5px #7c1229}
+html[data-style="frise"] h2{font-size:27px;font-weight:700}html[data-style="frise"] h3{font-size:22px}
+html[data-style="frise"] .pr-name,html[data-style="frise"] .pr-figure{font-size:22px;font-weight:700}
+html[data-style="frise"] .sh-title{font-size:23px}
+.fz-hero{background:var(--header);color:var(--header-ink);margin:-10px -10px 0;padding:4px 20px 18px}
+.fz-hero.sheet{margin:-12px -20px 16px;padding-top:14px}
+.fz-wd{font-size:16px}.fz-wd:first-letter{text-transform:uppercase}.fz-wd2{font-size:16px;margin-top:8px}
+.fz-line{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:4px}
+.fz-hero .fz-day{margin:0;font:700 clamp(52px,17vw,76px)/.9 var(--display);letter-spacing:-.02em;white-space:nowrap}
+.fz-hero.sheet .fz-day{font-size:clamp(48px,15vw,64px)}
+.fz-count{margin:0;font:600 28px/1 var(--display);text-align:right;white-space:nowrap}
+.frise{position:relative;margin:0 -10px;padding-top:32px}
+.fz-grid{position:absolute;inset:0 0 44px;pointer-events:none}
+.fz-month{position:absolute;top:0;bottom:0;border-left:1.5px solid var(--hairline);padding:5px 0 0 6px;font-size:15px;color:var(--muted)}
+.fz-now{position:absolute;top:26px;bottom:0;width:3px;margin-left:-1.5px;background:var(--ink);z-index:2}
+.fz-row{position:relative;display:block;width:100%;margin:0;padding:10px 0 16px;background:none;color:var(--ink);text-align:left;font-weight:500;border-top:1.5px solid var(--hairline)}
+.fz-row:hover{background:#7c12290a}
+.fz-row>span:not(.fz-bar){margin:0 20px}
+.fz-top{display:flex;justify-content:space-between;gap:12px;font:700 24px/1.05 var(--display)}.fz-top b{position:relative;z-index:3;background:var(--surface);overflow-wrap:anywhere}.fz-top b.fz-w{flex:none;font-weight:600;position:relative;z-index:3;padding-left:4px}
+.fz-what,.fz-end{display:table;position:relative;z-index:3;background:var(--surface);font-size:15px;line-height:1.4;color:var(--muted);margin-top:4px!important}
+.fz-row.late .fz-what{background:var(--ink);color:#fff;padding:0 7px;font-weight:600}.fz-row.today .fz-what{background:#7c1229;color:#fff;padding:0 7px;font-weight:600}.fz-row.target .fz-what{background:var(--target-ink);color:#fff;padding:0 7px;font-weight:600}
+.fz-bar{position:relative;display:block;height:26px;margin-top:8px}
+.fz-bar i{position:absolute;top:0;bottom:0;box-sizing:border-box}.fz-bar u{position:absolute;top:9.500px;width:7px;height:7px;margin-left:2px;border-radius:50%;background:#fff}
+i.salt{background:repeating-linear-gradient(135deg,#7c1229 0 3px,#fff 3px 7px);border:1.5px solid #7c1229}i.dry{background:#7c1229}i.est{background:#f4cfd2}
+.fz-legend{display:flex;justify-content:space-between;gap:10px;padding:12px 20px 0;height:44px;border-top:1.5px solid var(--hairline);font-size:14px;color:var(--muted)}
+.fz-legend span{display:flex;align-items:center;gap:7px}.fz-legend i{width:22px;height:13px;box-sizing:border-box}
+.wbars{position:relative;display:grid;gap:4px}.wbars.has-t{padding-top:26px}
+.wb{margin:0;padding:0;background:none;width:100%;min-height:48px;display:flex;color:#fff}.wb:hover{background:none}
+.wb-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:190px;padding:0 10px;background:#7c1229;font-weight:500;font-size:15px;white-space:nowrap}.wb:hover .wb-bar{background:#64102a}
+.wb-bar b,.wb-d{position:relative;z-index:3;background:inherit}.wb-bar b{font:700 26px/1 var(--display);padding-left:4px}
+.wb.salt .wb-bar{background:repeating-linear-gradient(135deg,#e9cdd2 0 3px,#fff 3px 7px);color:var(--ink);box-shadow:inset 0 0 0 1.5px #7c1229}
+.wb.salt .wb-d,.wb.salt b{background:#fff;padding:2px 5px}
+.wb.final .wb-bar{background:var(--ink)}
+.wb-tl{position:absolute;top:0;bottom:0;border-left:3px solid var(--ink);z-index:2;pointer-events:none}.wb-tl span{position:absolute;right:8px;top:0;white-space:nowrap;font-size:15px;font-weight:600}
+/* Choix du style */
+.style-choice{display:grid;gap:8px}
+.style-opt{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;min-height:56px;border:var(--bw) solid var(--hairline);border-radius:var(--r-tile);cursor:pointer;font-size:16px}
+.style-opt:has(input:checked){border-color:var(--active)}
+.style-opt input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--link)}.style-opt small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+@media(min-width:900px){.fz-hero{margin:0}.fz-hero.sheet{margin:-12px -20px 16px}.rack,.frise{margin:0 0 14px}}
 </style>
 </head>
 <body>
-<div id="saveAlert" class="alert-banner hidden" role="alert"><span id="saveAlertText">⚠️ Sauvegarde impossible sur cet appareil.</span><button type="button" onclick="exportData()">Exporter maintenant</button></div>
+<div id="saveAlert" class="alert-banner hidden" role="alert"><span id="saveAlertText">Sauvegarde impossible sur cet appareil.</span><button type="button" onclick="exportData()">Exporter maintenant</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastText"></span><button type="button" id="toastAction" class="hidden"></button></div>
-<header><h1>🥩 Charcut' Tracker <span class="version">V6.12</span></h1><button type="button" id="statusChip" class="status-chip" onclick="showTab('data')" aria-label="État des données et de la synchronisation">💾 Sur cet appareil</button></header>
+<header><h1>Charcut' Tracker <span class="version">V7.0</span></h1><button type="button" id="statusChip" class="status-chip" onclick="showTab('data')" aria-label="État des données et de la synchronisation">Sur cet appareil</button></header>
 
 <nav class="tabbar" aria-label="Navigation principale">
-<button type="button" id="tabDash" onclick="showTab('dash')" aria-current="page"><span class="ti" aria-hidden="true">📊</span>Tableau</button>
-<button type="button" id="tabPieces" onclick="showTab('pieces')"><span class="ti" aria-hidden="true">🥩</span>Pièces</button>
-<button type="button" id="tabRecipes" onclick="showTab('recipes')"><span class="ti" aria-hidden="true">🧂</span>Recettes</button>
-<button type="button" id="tabNew" class="new" onclick="showTab('new')"><span class="ti" aria-hidden="true">➕</span>Nouvelle</button>
+<button type="button" id="tabDash" onclick="showTab('dash')" aria-current="page"><svg class="ti" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Tableau</button>
+<button type="button" id="tabPieces" onclick="showTab('pieces')"><svg class="ti" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v4M8 8c0-1.5 1.5-2 4-2s4 .5 4 2c1 4 1.5 7 0 11-.7 2-2 3-4 3s-3.300-1-4-3c-1.500-4-1-7 0-11z"/></svg>Pièces</button>
+<button type="button" id="tabRecipes" onclick="showTab('recipes')"><svg class="ti" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h4"/></svg>Recettes</button>
+<button type="button" id="tabNew" class="new" onclick="showTab('new')"><svg class="ti" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nouvelle</button>
 </nav>
 
 <main>
 <section id="dash">
+<div id="dashTop"></div>
 <div class="dash-grid">
-<div class="card"><h2>✅ À faire <span id="actionsTodoCount" class="badge">0</span></h2>
-<div id="reminderSummary" class="notify ok" role="status">Aucune action en attente.</div>
-<div id="actionsTodo" class="action-list" style="margin-top:10px"></div>
-<p class="muted small" style="margin:12px 0 0">Touche une action pour ouvrir la fiche. Les échéances sont recalculées à chaque ouverture : celles dépassées pendant ton absence apparaissent <b>en retard</b>.</p></div>
-<div class="card"><h2>📅 À venir <span id="actionsOngoingCount" class="badge">0</span></h2>
-<div id="actionsOngoing" class="piece-list"></div>
-<button type="button" class="link" onclick="showTab('pieces')" id="allPiecesLink">Voir toutes les pièces</button></div>
+<div class="card" id="todoCard"><h2>À faire <span id="actionsTodoCount" class="badge">0</span></h2>
+<div id="actionsTodo"></div>
 </div>
-<div class="footer-links"><button type="button" class="link" onclick="showTab('data')">💾 Données et sauvegarde</button><button type="button" class="link" onclick="showTab('safety')">ℹ️ Sécurité et protocoles</button></div>
+<div class="card" id="nextCard"><h2><span id="nextTitle">À venir</span> <span id="actionsOngoingCount" class="badge">0</span></h2>
+<div id="actionsOngoing" class="piece-list"></div>
+</div>
+</div>
+<button type="button" id="todoStart" class="hidden"></button>
+<div class="footer-links"><button type="button" class="link" onclick="showTab('pieces')" id="allPiecesLink">Voir toutes les pièces</button><button type="button" class="link" onclick="showTab('data')">Données, sauvegarde et style</button><button type="button" class="link" onclick="showTab('safety')">Sécurité et protocoles</button></div>
 </section>
 
 <section id="pieces" class="hidden">
 <div class="card">
-  <h2>🥩 Mes pièces <span id="pieceCount" class="badge">0</span></h2>
+  <h2>Mes pièces <span id="pieceCount" class="badge">0</span></h2>
   <div class="chips" role="group" aria-label="Filtrer les pièces">
     <button type="button" class="chip" data-filter="active" aria-pressed="true" onclick="setFilter('active')">En cours<b id="statActive">0</b></button>
-    <button type="button" class="chip" data-filter="salting" aria-pressed="false" onclick="setFilter('salting')">🧂 Salaison<b id="statSalting">0</b></button>
-    <button type="button" class="chip" data-filter="drying" aria-pressed="false" onclick="setFilter('drying')">🌬️ Séchage<b id="statDrying">0</b></button>
-    <button type="button" class="chip" data-filter="done" aria-pressed="false" onclick="setFilter('done')">✅ Terminées<b id="statDone">0</b></button>
+    <button type="button" class="chip" data-filter="salting" aria-pressed="false" onclick="setFilter('salting')">Salaison<b id="statSalting">0</b></button>
+    <button type="button" class="chip" data-filter="drying" aria-pressed="false" onclick="setFilter('drying')">Séchage<b id="statDrying">0</b></button>
+    <button type="button" class="chip" data-filter="done" aria-pressed="false" onclick="setFilter('done')">Terminées<b id="statDone">0</b></button>
     <button type="button" class="chip" data-filter="all" aria-pressed="false" onclick="setFilter('all')">Toutes</button>
   </div>
   <div id="searchBox" class="hidden"><label for="pieceSearch">Rechercher une pièce</label><input id="pieceSearch" type="search" placeholder="Nom, type…" oninput="renderAllPieces()"></div>
@@ -241,13 +329,13 @@ dialog h2{margin-top:0}
 <section id="detail" class="hidden"></section>
 
 <section id="new" class="hidden">
-<div class="card"><h2>➕ Nouvelle pièce</h2>
+<div class="card"><h2>Nouvelle pièce</h2>
 <label for="recipe">Partir d'une recette (optionnel)</label><select id="recipe" onchange="applyRecipeToForm()"></select>
 <div class="row"><div><label for="name">Nom</label><input id="name" placeholder="Magret #01" autocomplete="off"></div><div><label for="type">Type</label><select id="type" onchange="onTypeChange()"><option>Magret</option><option>Coppa</option><option>Filet mignon</option><option>Bœuf</option><option>Autre</option></select></div></div>
 <div class="row"><div><label for="weight">Poids initial (g)</label><input id="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. 1800"></div><div><label for="date">Date de mise en sel</label><input id="date" type="date"></div></div>
 <div class="row"><div><label for="duration">Durée de salaison (jours)</label><input id="duration" type="text" inputmode="numeric" placeholder="Ex. 10" oninput="syncDurationDeadline('duration')"></div><div><label for="deadline">Sortie prévue</label><input id="deadline" type="date" oninput="syncDurationDeadline('deadline')"></div></div>
 <p class="hint">La durée et la date de sortie se calculent l'une l'autre.</p>
-<details class="fold" id="protoFold"><summary>🧂 Protocole et objectifs (optionnel)</summary>
+<details class="fold" id="protoFold"><summary>Protocole et objectifs (optionnel)</summary>
 <div class="row">
   <div><label for="method">Méthode</label><select id="method"><option>Sous vide</option><option>Salaison sèche / enfouissement</option><option>Autre</option></select></div>
   <div><label for="saltThickness">Épaisseur max (cm)</label><input id="saltThickness" type="text" inputmode="decimal" placeholder="Ex. 5"></div>
@@ -259,44 +347,45 @@ dialog h2{margin-top:0}
 <label for="notes">Notes</label><textarea id="notes" placeholder="Observations…"></textarea>
 </details>
 <p class="hint">L'objectif de perte sert au suivi : ce n'est pas une validation sanitaire.</p>
-<div class="actions"><button type="button" onclick="addPiece()">💾 Enregistrer la pièce</button><button type="button" class="secondary" onclick="clearNewForm()">Vider le formulaire</button></div>
+<div class="actions"><button type="button" onclick="addPiece()">Enregistrer la pièce</button><button type="button" class="secondary" onclick="clearNewForm()">Vider le formulaire</button></div>
 </div>
 </section>
 
-<section id="recipes" class="hidden"><div class="card"><h2>🧂 Mes recettes</h2><p class="muted">Tes recettes servent de point de départ aux prochaines pièces. Les quantités peuvent être notées en g/kg de viande.</p>
+<section id="recipes" class="hidden"><div class="card"><h2>Mes recettes</h2><p class="muted">Tes recettes servent de point de départ aux prochaines pièces. Les quantités peuvent être notées en g/kg de viande.</p>
 <div id="recipeList"></div>
-<details class="fold" id="recipeFold"><summary>➕ Ajouter une recette</summary>
+<details class="fold" id="recipeFold"><summary>Ajouter une recette</summary>
 <div class="row"><div><label for="rname">Nom</label><input id="rname" placeholder="Magret au poivre"></div><div><label for="rtype">Type</label><select id="rtype"><option>Magret</option><option>Coppa</option><option>Filet mignon</option><option>Bœuf</option><option>Autre</option></select></div></div>
 <label for="ring">Ingrédients et quantités</label><textarea id="ring" placeholder="Sel : … g/kg&#10;Sucre : … g/kg&#10;Poivre : … g/kg"></textarea>
 <div class="row"><div><label for="rmethod">Méthode</label><select id="rmethod"><option value="">—</option><option>Sous vide</option><option>Salaison sèche / enfouissement</option><option>Autre</option></select></div><div><label for="rduration">Durée de salaison (jours)</label><input id="rduration" type="text" inputmode="numeric"></div></div>
 <div class="row"><div><label for="rdry">Objectif de perte (%)</label><input id="rdry" type="text" inputmode="decimal"></div><div><label for="rinterval">Pesée tous les (jours)</label><input id="rinterval" type="text" inputmode="numeric"></div></div>
 <label for="rprotocol">Protocole</label><textarea id="rprotocol" rows="3"></textarea>
 <label for="rnotes">Notes / source</label><textarea id="rnotes" placeholder="Source de la recette ou remarques"></textarea>
-<button type="button" onclick="addRecipe()">💾 Enregistrer la recette</button></details>
+<button type="button" onclick="addRecipe()">Enregistrer la recette</button></details>
 </div></section>
 
 <section id="data" class="hidden">
-<div class="card"><h2>💾 Données et sauvegarde</h2>
+<div class="card"><h2>Style de l’appli</h2><div id="styleChoice" class="style-choice" role="radiogroup" aria-label="Style de l’appli"></div><p class="hint">Le choix vaut pour cet appareil. Tes données ne changent pas.</p></div>
+<div class="card"><h2>Données et sauvegarde</h2>
 <p class="data-status" id="dataStatus">—</p>
 <p class="muted small" id="exportStatus">—</p>
 <p class="muted small">Tes données sont enregistrées sur cet appareil et, si tu es connecté, synchronisées avec tes autres appareils. Un export régulier garde une copie hors de l'app.</p>
-<div class="actions"><button type="button" onclick="exportData()">📤 Exporter les données</button><button type="button" class="secondary" onclick="document.getElementById('importFile').click()">📥 Importer un fichier</button></div>
+<div class="actions"><button type="button" onclick="exportData()">Exporter les données</button><button type="button" class="secondary" onclick="document.getElementById('importFile').click()">Importer un fichier</button></div>
 <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
 </div>
-<div class="card" id="syncCard"><h2>🔄 Synchronisation entre appareils</h2>
+<div class="card" id="syncCard"><h2>Synchronisation entre appareils</h2>
 <div id="syncLoggedOut"><p class="muted" style="margin-top:0">Connecte-toi avec le même compte sur ton téléphone, ta tablette ou ton ordinateur pour retrouver les mêmes pièces et recettes. Tes données actuelles sont conservées et fusionnées.</p>
 <div class="row"><div><label for="syncLoginEmail">Email</label><input id="syncLoginEmail" type="email" autocomplete="email"></div><div><label for="syncLoginPassword">Mot de passe</label><input id="syncLoginPassword" type="password" autocomplete="current-password"></div></div>
 <div class="actions"><button type="button" onclick="CharcutSync.login(false)">Se connecter</button><button type="button" class="secondary" onclick="CharcutSync.login(true)">Créer un compte</button></div>
 <div id="syncLoginMsg" class="muted" style="margin-top:8px" role="status" aria-live="polite"></div></div>
 <div id="syncLoggedIn" class="hidden"><p style="margin-top:0">Connecté : <b id="syncEmail"></b></p><div id="syncStatus" role="status" aria-live="polite">—</div>
-<button type="button" onclick="CharcutSync.sync()">🔄 Synchroniser maintenant</button>
+<button type="button" onclick="CharcutSync.sync()">Synchroniser maintenant</button>
 <details class="fold"><summary>Options avancées</summary>
 <p class="muted small">« Tout resynchroniser » relit toutes les données du serveur et les fusionne avec celles de cet appareil.</p>
 <div class="actions"><button type="button" class="secondary" onclick="CharcutSync.fullResync()">Tout resynchroniser</button><button type="button" class="secondary" onclick="CharcutSync.logout()">Se déconnecter</button></div></details></div>
 </div>
 </section>
 
-<section id="safety" class="hidden"><div class="card"><h2>🛡️ Sécurité et protocoles</h2>
+<section id="safety" class="hidden"><div class="card"><h2>Sécurité et protocoles</h2>
 <div class="notice"><b>Important :</b> l'application ne certifie pas qu'une viande séchée est sûre à consommer. Pour les quantités de sel, sels nitrités/nitrates, températures, humidité, durées et autres paramètres critiques, utilise un protocole fiable et vérifie sa source.</div>
 <p>Le Ministère de l'Agriculture rappelle que les produits de salaison peuvent présenter des risques microbiologiques et que les nitrites/nitrates ont notamment un rôle dans la maîtrise de certains dangers.</p>
 <p>Pour les bonnes pratiques générales à domicile, consulte les recommandations officielles du Ministère de l'Agriculture.</p>
@@ -306,6 +395,7 @@ dialog h2{margin-top:0}
 </main>
 
 <dialog id="dlg" aria-labelledby="dlgTitle"><form method="dialog" class="dlg-body" id="dlgForm" novalidate></form></dialog>
+<script src="visuals.js"></script>
 <script>
 let pieces=[];
 let recipes=[];
@@ -380,7 +470,7 @@ async function persistAll(){
   saveState={ok:idb||ls!=='fail',photosAtRisk:!idb&&ls==='lite',ls,idb};
   if(saveState.ok&&!saveState.photosAtRisk)$('saveAlert').classList.add('hidden');
   else{
-    $('saveAlertText').textContent=saveState.photosAtRisk?'⚠️ Les photos n’ont pas pu être sauvegardées sur cet appareil. Exporte tes données pour ne rien perdre.':'⚠️ Sauvegarde impossible sur cet appareil : ta dernière modification n’est pas enregistrée. Exporte tes données maintenant.';
+    $('saveAlertText').textContent=saveState.photosAtRisk?'Les photos n’ont pas pu être sauvegardées sur cet appareil. Exporte tes données pour ne rien perdre.':'Sauvegarde impossible sur cet appareil : ta dernière modification n’est pas enregistrée. Exporte tes données maintenant.';
     $('saveAlert').classList.remove('hidden');
   }
   renderDataStatus();
@@ -458,7 +548,7 @@ function clearFieldError(id){
   if(el){el.removeAttribute('aria-invalid');if(el.getAttribute('aria-describedby')===id+'-err')el.removeAttribute('aria-describedby');}
 }
 function fieldError(id,msg){
-  const el=$(id);if(!el){showToast('⚠️ '+msg);return false;}
+  const el=$(id);if(!el){showToast(''+msg);return false;}
   clearFieldError(id);
   const fold=el.closest('details');if(fold)fold.open=true;
   const d=document.createElement('div');d.className='field-error';d.id=id+'-err';d.textContent=msg;
@@ -523,21 +613,22 @@ function showTab(tab){
   ['tabDash','tabPieces','tabRecipes','tabNew'].forEach(x=>{const b=$(x);if(b){if(nav[tab]===x)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});
   if(tab==='pieces')renderAllPieces();
   if(tab==='dash')render();
-  if(tab==='data')renderDataStatus();
+  if(tab==='data'){renderDataStatus();renderStyleChoice();}
   window.scrollTo(0,0);
 }
 </script>
 <script>
 /* ---------- Tableau de bord ---------- */
-function stagePill(p){const s=stageOf(p);return `<span class="stage-pill ${s}">${s==='done'?'✅ Terminée':s==='drying'?'🌬️ Séchage':'🧂 Salaison'}</span>`;}
+function stagePill(p){const s=stageOf(p);return `<span class="stage-pill ${s}">${s==='done'?'Terminée':s==='drying'?'Séchage':'Salaison'}</span>`;}
 function actionTile(p,i){
-  const s=i.state,drying=p.dryingStarted;
-  const label={late:'EN RETARD',today:'AUJOURD’HUI',target:'OBJECTIF ATTEINT'}[s];
-  let html;
-  if(s==='target')html=`<b>${esc(p.name)}</b> — 🎯 objectif de séchage atteint<br><small>Tu peux terminer la pièce${p.finalPhoto?'':' et ajouter une photo finale'}.</small>`;
-  else if(s==='late')html=drying?`<b>${esc(p.name)}</b> — ⚖️ pesée en retard de ${i.late} j<br><small>Prévue le ${formatDate(i.next)} · touche pour peser</small>`:`<b>${esc(p.name)}</b> — 🧂 fin de salaison dépassée de ${i.late} j<br><small>Prévue le ${formatDate(i.next)} · touche pour la sortie</small>`;
-  else html=drying?`<b>${esc(p.name)}</b> — ⚖️ pesée à faire aujourd’hui<br><small>Tous les ${p.weighIntervalDays} j · touche pour peser</small>`:`<b>${esc(p.name)}</b> — 🧂 sortie de salaison aujourd’hui<br><small>Touche pour enregistrer la sortie</small>`;
-  return `<button type="button" class="action-tile ${s}" onclick="openPiece(${p.id},{focus:true})"><div class="action-body"><div class="action-label">${label}</div>${html}</div><span class="action-go" aria-hidden="true">›</span></button>`;
+  const s=i.state,drying=p.dryingStarted,j=i.late+' jour'+(i.late>1?'s':'');
+  const go=s==='target'?'Terminer':drying?'Peser':'Sortir';
+  const sub=s==='target'?'objectif de séchage atteint':s==='late'?(drying?`en retard de ${j}`:`sortie du sel en retard de ${j}`):drying?'à peser aujourd’hui':'sortie du sel aujourd’hui';
+  return `<button type="button" class="todo-row ${s}" onclick="openPiece(${p.id},{focus:true})"><span class="tr-t"><b>${esc(p.name)}</b><small>${sub}</small></span><span class="go">${go}</span></button>`;
+}
+function saltRow(p){
+  const i=pieceInfo(p);
+  return `<button type="button" class="salt-row" onclick="openPiece(${p.id})">${saltIcon()}<span><b>${esc(p.name)}</b><small>${i.next?'sortie '+rel(i.next):'sortie à planifier'}</small></span><b>${fmtW(i.w)}</b></button>`;
 }
 function pieceRow(p){
   const i=pieceInfo(p);let meta='',fig='',progress='';
@@ -546,7 +637,7 @@ function pieceRow(p){
     meta=`${stagePill(p)}<span>${esc(p.type)} · ${p.completedDate?formatDate(p.completedDate):'—'}</span>${p.rating?`<span class="stars" aria-label="${p.rating} sur 5">${stars(p.rating)}</span>`:''}`;
     fig=`${i.loss!==null?fmtPct(i.loss):fmtW(i.w)}<small>${i.loss!==null?'perte':'poids final'}${days!==null?' · '+days+' j de séchage':''}</small>`;
   }else if(p.dryingStarted){
-    meta=`${stagePill(p)}<span>${esc(p.type)} · ${i.state==='target'?'🎯 objectif atteint':i.next?'pesée '+rel(i.next):'pesée à planifier'}</span>`;
+    meta=`${stagePill(p)}<span>${esc(p.type)} · ${i.state==='target'?'objectif atteint':i.next?'pesée '+rel(i.next):'pesée à planifier'}</span>`;
     fig=`${fmtPct(i.loss)}<small>${p.dryTarget?'sur '+p.dryTarget+' % visés':'de perte'}</small>`;
     if(i.progress!==null)progress=`<div class="pr-progress"><div class="progress-track" role="progressbar" aria-label="Progression vers l'objectif" aria-valuenow="${Math.round(i.progress)}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width:${i.progress}%"></div></div></div>`;
   }else{
@@ -562,12 +653,19 @@ function render(){
   const rank={late:0,today:1,target:2};
   const todo=active.filter(p=>rank[infos.get(p).state]!==undefined).sort((a,b)=>{const ia=infos.get(a),ib=infos.get(b);return rank[ia.state]-rank[ib.state]||(ib.late||0)-(ia.late||0)||String(a.name).localeCompare(String(b.name),'fr');});
   const upcoming=active.filter(p=>rank[infos.get(p).state]===undefined).sort((a,b)=>String(infos.get(a).next||'9999').localeCompare(String(infos.get(b).next||'9999'))||String(a.name).localeCompare(String(b.name),'fr'));
-  $('actionsTodo').innerHTML=todo.length?todo.map(p=>actionTile(p,infos.get(p))).join(''):(pieces.length?'<div class="notify ok">✅ Rien à faire aujourd’hui.</div>':'<div class="action-empty">Aucune pièce pour l’instant.</div><button type="button" onclick="showTab(\'new\')">➕ Commencer une pièce</button>');
-  $('actionsOngoing').innerHTML=upcoming.length?upcoming.map(pieceRow).join(''):'<div class="action-empty">Rien de prévu dans les prochains jours.</div>';
-  $('actionsTodoCount').textContent=todo.length;$('actionsOngoingCount').textContent=upcoming.length;
-  const lateN=todo.filter(p=>infos.get(p).state==='late').length,summary=$('reminderSummary');
-  if(todo.length){summary.className='notify warn';summary.innerHTML=`🔔 <b>${todo.length} action${todo.length>1?'s':''} à faire</b>${lateN?' · dont '+lateN+' en retard':''}`;}
-  else{summary.className='notify ok hidden';summary.textContent='';}
+  const frise=currentStyle()==='frise',empty='<div class="action-empty">Aucune pièce pour l’instant.</div><button type="button" onclick="showTab(\'new\')">Commencer une pièce</button>';
+  const first=todo[0];
+  /* Frise : le calendrier porte tout le tableau. Séchoir : la barre, puis les actions, puis les pièces au sel. */
+  $('dashTop').innerHTML=frise?friseHero(todo)+friseHtml([...todo,...upcoming],infos):rackHtml(active.filter(p=>p.dryingStarted).sort((a,b)=>String(a.dryingStartDate||'').localeCompare(String(b.dryingStartDate||''))),infos);
+  $('todoCard').classList.toggle('hidden',frise&&active.length>0);
+  $('actionsTodo').innerHTML=todo.length?todo.map(p=>actionTile(p,infos.get(p))).join(''):(pieces.length?'<div class="notify ok">Rien à faire aujourd’hui.</div>':empty);
+  const salt=upcoming.filter(p=>!p.dryingStarted);
+  $('nextTitle').textContent='Au sel';
+  $('nextCard').classList.toggle('hidden',frise||!salt.length);
+  $('actionsOngoing').innerHTML=salt.map(saltRow).join('');
+  $('actionsTodoCount').textContent=todo.length;$('actionsOngoingCount').textContent=salt.length;
+  $('todoStart').classList.toggle('hidden',!(frise&&first));
+  if(first){const n=infos.get(first);$('todoStart').textContent=(n.state==='target'?'Terminer ':first.dryingStarted?'Peser ':'Sortir du sel ')+first.name;$('todoStart').onclick=()=>openPiece(first.id,{focus:true});}
   const done=pieces.length-active.length;
   $('allPiecesLink').textContent=`Voir toutes les pièces (${pieces.length}${done?', dont '+done+' terminée'+(done>1?'s':''):''})`;
   $('statActive').textContent=active.length;
@@ -582,7 +680,7 @@ function renderAllPieces(){
   $('searchBox').classList.toggle('hidden',pieces.length<=8);
   const search=pieces.length>8?($('pieceSearch').value||'').trim().toLowerCase():'';
   const box=$('allPieces');
-  if(!pieces.length){box.innerHTML='<div class="action-empty">Aucune pièce enregistrée.</div><button type="button" onclick="showTab(\'new\')">➕ Commencer une pièce</button>';return;}
+  if(!pieces.length){box.innerHTML='<div class="action-empty">Aucune pièce enregistrée.</div><button type="button" onclick="showTab(\'new\')">Commencer une pièce</button>';return;}
   const visible=pieces.filter(p=>{
     const okSearch=!search||(p.name+' '+p.type).toLowerCase().includes(search);
     const okFilter=currentFilter==='all'||(currentFilter==='active'?!p.completed:stageOf(p)===currentFilter);
@@ -605,15 +703,15 @@ function renderDataStatus(){
   const s=window.CharcutSync&&CharcutSync.status?CharcutSync.status():null;
   const lastExp=localStorage.getItem('charcutLastExport');
   const expDays=lastExp?daysBetween(lastExp,today()):null;
-  let txt='💾 Sur cet appareil',cls='',long='💾 Données enregistrées sur cet appareil. Synchronisation non activée.';
-  if(!saveState.ok||saveState.photosAtRisk){txt='⚠️ Sauvegarde';cls='bad';long='⚠️ La dernière sauvegarde sur cet appareil a échoué. Exporte tes données.';}
+  let txt='Sur cet appareil',cls='',long='Données enregistrées sur cet appareil. Synchronisation non activée.';
+  if(!saveState.ok||saveState.photosAtRisk){txt='Sauvegarde';cls='bad';long='La dernière sauvegarde sur cet appareil a échoué. Exporte tes données.';}
   else if(s&&s.loggedIn){
-    if(!s.online){txt='📴 Hors ligne';cls='warn';long=`📴 Hors ligne : ${s.pending?s.pending+' modification(s) seront envoyées':'les modifications seront envoyées'} au retour du réseau.`;}
-    else if(s.error){txt='⚠️ Synchro';cls='bad';long='⚠️ '+s.error;}
-    else if(s.pending){txt=`⏳ ${s.pending} en attente`;long=`⏳ ${s.pending} modification(s) en attente d’envoi.`;}
-    else if(s.lastSync){const d=new Date(s.lastSync);const sameDay=d.toDateString()===new Date().toDateString();txt='✅ Synchro '+(sameDay?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}));long='✅ Synchronisé le '+d.toLocaleString('fr-FR')+'.';}
-    else{txt='🔄 Synchro…';long='Pas encore synchronisé.';}
-  }else if((pieces.length||recipes.length)&&(expDays===null||expDays>30)){txt='💾 Pense à exporter';cls='warn';}
+    if(!s.online){txt='Hors ligne';cls='warn';long=`Hors ligne : ${s.pending?s.pending+' modification(s) seront envoyées':'les modifications seront envoyées'} au retour du réseau.`;}
+    else if(s.error){txt='Synchro';cls='bad';long=''+s.error;}
+    else if(s.pending){txt=`${s.pending} en attente`;long=`${s.pending} modification(s) en attente d’envoi.`;}
+    else if(s.lastSync){const d=new Date(s.lastSync);const sameDay=d.toDateString()===new Date().toDateString();txt='Synchro '+(sameDay?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}));long='Synchronisé le '+d.toLocaleString('fr-FR')+'.';}
+    else{txt='Synchro…';long='Pas encore synchronisé.';}
+  }else if((pieces.length||recipes.length)&&(expDays===null||expDays>30)){txt='Pense à exporter';cls='warn';}
   chip.textContent=txt;chip.className='status-chip'+(cls?' '+cls:'');
   if($('dataStatus'))$('dataStatus').textContent=long;
   if($('exportStatus'))$('exportStatus').textContent=lastExp?`Dernier export : ${expDays===0?'aujourd’hui':'il y a '+expDays+' j'} (${formatDate(lastExp)}).`:'Aucun export fait depuis cet appareil.';
@@ -630,17 +728,17 @@ function weighingStage(p,x,i){
   if(p.completed&&x.final)return 'final';
   return 'weigh';
 }
-const STAGE_LABEL={salt:'🧂 Mise en sel',p0:'🌬️ P0 · sortie de salaison',weigh:'⚖️ Pesée',final:'✅ Pesée finale'};
+const STAGE_LABEL={salt:'Mise en sel',p0:'P0 · sortie de salaison',weigh:'Pesée',final:'Pesée finale'};
 function historyHtml(p){
   const rows=p.weighings.map((x,i)=>{
     const st=weighingStage(p,x,i);
     const showLoss=st!=='salt'&&p.dryingStartWeight&&(!p.dryingStartDate||x.date>=p.dryingStartDate);
     return `<button type="button" class="history-row" onclick="editWeighing(${p.id},${i})" aria-label="Modifier la pesée du ${formatDate(x.date)}, ${fmtW(x.weight)}"><span class="h-stage">${STAGE_LABEL[st]}${x.editedAt?' · corrigée':''}</span><span>${formatDate(x.date)}</span><span class="h-w">${fmtW(x.weight)}</span><span class="h-loss">${showLoss?fmtPct(pct(p,x.weight)):'—'}</span></button>`;
   }).reverse().join('');
-  return `<h3>📒 Historique des pesées</h3><p class="hint" style="margin-top:0">P0 = poids à la sortie de salaison : c’est la base du pourcentage de perte. Touche une ligne pour la corriger.</p><div class="history">${rows}</div>`;
+  return `<h3>Historique des pesées</h3><p class="hint" style="margin-top:0">P0 = poids à la sortie de salaison : c’est la base du pourcentage de perte. Touche une ligne pour la corriger.</p><div class="history">${rows}</div>`;
 }
 function photoHtml(p){
-  return `<h3>📸 Photo finale</h3>${p.finalPhoto?`<img src="${p.finalPhoto}" alt="Photo finale de ${esc(p.name)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:var(--parchment);display:block"><div class="actions"><button type="button" class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Remplacer</button><button type="button" class="secondary" onclick="removeFinalPhoto(${p.id})">🗑️ Retirer la photo</button></div>`:`<button type="button" class="secondary" onclick="chooseFinalPhoto(${p.id})">📸 Prendre ou ajouter une photo</button>`}
+  return `<h3>Photo finale</h3>${p.finalPhoto?`<img src="${p.finalPhoto}" alt="Photo finale de ${esc(p.name)}" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:var(--parchment);display:block"><div class="actions"><button type="button" class="secondary" onclick="chooseFinalPhoto(${p.id})">Remplacer</button><button type="button" class="secondary" onclick="removeFinalPhoto(${p.id})">Retirer la photo</button></div>`:`<button type="button" class="secondary" onclick="chooseFinalPhoto(${p.id})">Prendre ou ajouter une photo</button>`}
   <input id="finalPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="saveFinalPhoto(event,${p.id})">`;
 }
 function openPiece(id,opts={}){
@@ -650,53 +748,53 @@ function openPiece(id,opts={}){
   let body='';
   if(stage==='salting'){
     const st=i.state==='late'?'late':i.state==='today'?'today':'';
-    const line=!i.next?'Pas de date de sortie enregistrée.':i.state==='late'?`🔴 Sortie de salaison dépassée de ${i.late} j (prévue le ${formatDate(i.next)}).`:i.state==='today'?'🧂 Sortie de salaison prévue aujourd’hui.':`🧂 Sortie de salaison ${rel(i.next)}, le ${formatDate(i.next)}.`;
+    const line=!i.next?'Pas de date de sortie enregistrée.':i.state==='late'?`Sortie de salaison dépassée de ${i.late} j (prévue le ${formatDate(i.next)}).`:i.state==='today'?'Sortie de salaison prévue aujourd’hui.':`Sortie de salaison ${rel(i.next)}, le ${formatDate(i.next)}.`;
     const firstWeigh=addDays(today(),p.weighIntervalDays);
     body=`<div class="stage-summary"><div class="metric"><div class="big">${fmtW(p.weight)}</div><div class="muted">Poids initial</div></div><div class="metric"><div class="big">${i.next?rel(i.next):'—'}</div><div class="muted">Sortie prévue${p.duration?' · '+p.duration+' j':''}</div></div></div>
     <div class="status-line ${st}">${line}</div>
-    <div class="moment"><h3>🌬️ Action du moment : sortie de salaison</h3>
+    <div class="moment"><h3>Action du moment : sortie de salaison</h3>
       <div class="row"><div><label for="exitDate">Date de sortie</label><input id="exitDate" type="date" value="${today()}" min="${p.date||''}" max="${today()}" oninput="$('exitFirstWeigh').value=addDays(this.value,${p.weighIntervalDays})||''"></div><div><label for="exitWeight">Poids à la sortie (g)</label><input id="exitWeight" type="text" inputmode="decimal" autocomplete="off" placeholder="Pèse la pièce"></div></div>
       <p class="hint">Dernier poids connu : ${fmtW(i.w)}. Ce poids devient P0, la base du calcul de perte.</p>
       <label for="exitRecipe">Recette</label><select id="exitRecipe">${recipeOptions(p.recipeId,'— assaisonnement libre —')}</select>
       <label for="exitSeason">Assaisonnement / finition</label><textarea id="exitSeason" rows="2" placeholder="Épices, herbes, alcool, finition…">${esc(p.season||'')}</textarea>
       <label for="exitFirstWeigh">Première pesée de séchage</label><input id="exitFirstWeigh" type="date" value="${firstWeigh||''}">
-      <button type="button" onclick="startDrying(${p.id})">🌬️ Sortir de salaison et démarrer le séchage</button>
+      <button type="button" onclick="startDrying(${p.id})">Sortir de salaison et démarrer le séchage</button>
     </div>
     ${p.saltProtocol?`<div class="notice"><b>Protocole retenu</b><br>${esc(p.saltProtocol).replace(/\n/g,'<br>')}</div>`:''}`;
   }else{
     const done=stage==='done';
     const st=done?'':i.state==='target'?'target':i.state==='late'?'late':i.state==='today'?'today':'';
-    const nextTxt=done?'':i.state==='target'?'🎯 Objectif de perte atteint : tu peux terminer la pièce.':!i.next?'Prochaine pesée à programmer.':i.state==='late'?`🔴 Pesée en retard de ${i.late} j (prévue le ${formatDate(i.next)}).`:i.state==='today'?'⚖️ Pesée à faire aujourd’hui.':`⚖️ Prochaine pesée ${rel(i.next)}, le ${formatDate(i.next)}.`;
+    const nextTxt=done?'':i.state==='target'?'Objectif de perte atteint : tu peux terminer la pièce.':!i.next?'Prochaine pesée à programmer.':i.state==='late'?`Pesée en retard de ${i.late} j (prévue le ${formatDate(i.next)}).`:i.state==='today'?'Pesée à faire aujourd’hui.':`Prochaine pesée ${rel(i.next)}, le ${formatDate(i.next)}.`;
     const targetTxt=i.targetW!==null?` Poids cible ${fmtW(i.targetW.toFixed(1))} (objectif ${p.dryTarget} %)${i.w>i.targetW?' · encore '+fmtW((i.w-i.targetW).toFixed(1))+' à perdre':''}.`:' Objectif de perte non défini.';
-    body=`<div class="stage-summary"><div class="metric"><div class="big">${fmtW(i.w)}</div><div class="muted">Poids ${done?'final':'actuel'}</div></div><div class="metric"><div class="big">${fmtPct(i.loss)}</div><div class="muted">Perte depuis P0</div></div><div class="metric"><div class="big">${fmtW(p.dryingStartWeight)}</div><div class="muted">P0 · ${formatDate(p.dryingStartDate)}</div></div><div class="metric"><div class="big">${fmtW(p.weight)}</div><div class="muted">Poids initial</div></div></div>`;
+    const frise=currentStyle()==='frise';
+    body=frise?friseSheetHero(p,i):gaugeHtml(p,i);
     if(done){
       const dryDays=p.dryingStartDate&&p.completedDate?daysBetween(p.dryingStartDate,p.completedDate):null;
       const totalDays=p.date&&p.completedDate?daysBetween(p.date,p.completedDate):null;
-      body+=`<div class="result-card"><b>✅ Terminée le ${formatDate(p.completedDate)}</b>
+      body+=`<div class="result-card"><b>Terminée le ${formatDate(p.completedDate)}</b>
         <div class="rc-figs"><div>${fmtPct(i.loss)}<small>perte depuis P0</small></div>${dryDays!==null?`<div>${dryDays} j<small>de séchage</small></div>`:''}${totalDays!==null?`<div>${totalDays} j<small>au total</small></div>`:''}${p.rating?`<div><span class="stars">${stars(p.rating)}</span><small>note</small></div>`:''}</div>
-        ${p.verdict?`<p style="margin:6px 0 0">${esc(p.verdict).replace(/\n/g,'<br>')}</p>`:''}${p.redo===true?'<p style="margin:6px 0 0"><b>👍 À refaire telle quelle</b></p>':''}
-        ${!p.rating&&!p.verdict?`<button type="button" class="secondary" onclick="finishDialog(${p.id},true)">📝 Noter le résultat</button>`:`<button type="button" class="link" onclick="finishDialog(${p.id},true)">Modifier le résultat</button>`}</div>
-        <button type="button" onclick="duplicatePiece(${p.id})">🔁 Refaire cette pièce</button>`;
+        ${p.verdict?`<p style="margin:6px 0 0">${esc(p.verdict).replace(/\n/g,'<br>')}</p>`:''}${p.redo===true?'<p style="margin:6px 0 0"><b>À refaire telle quelle</b></p>':''}
+        ${!p.rating&&!p.verdict?`<button type="button" class="secondary" onclick="finishDialog(${p.id},true)">Noter le résultat</button>`:`<button type="button" class="link" onclick="finishDialog(${p.id},true)">Modifier le résultat</button>`}</div>
+        <button type="button" onclick="duplicatePiece(${p.id})">Refaire cette pièce</button>`;
     }else{
       body+=`<div class="status-line ${st}">${nextTxt}${targetTxt}</div>
-      <div class="moment"><h3>⚖️ Action du moment : pesée</h3><div class="row"><div><label for="wd">Date de pesée</label><input id="wd" type="date" value="${today()}" min="${p.dryingStartDate||''}" max="${today()}"></div><div><label for="ww">Poids mesuré (g)</label><input id="ww" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. ${Math.round(i.w)}" onkeydown="if(event.key==='Enter')weigh(${p.id})"></div></div><button type="button" onclick="weigh(${p.id})">💾 Enregistrer la pesée</button></div>`;
+      <div class="moment"><h3>Action du moment : pesée</h3><div class="row"><div><label for="wd">Date de pesée</label><input id="wd" type="date" value="${today()}" min="${p.dryingStartDate||''}" max="${today()}"></div><div><label for="ww">Poids mesuré (g)</label><input id="ww" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex. ${Math.round(i.w)}" onkeydown="if(event.key==='Enter')weigh(${p.id})"></div></div><button type="button" onclick="weigh(${p.id})">Enregistrer la pesée</button></div>`;
     }
-    body+=`<h3>📈 Évolution du séchage</h3><div class="chart-wrap"><canvas id="chart" role="img"></canvas></div><div id="chartLegend" class="target-legend"></div>`;
-    body+=historyHtml(p);
-    if(!done)body+=`<h3>✅ Fin du séchage</h3><p class="hint" style="margin-top:0">L’objectif de perte est indicatif : c’est toi qui décides quand la pièce est terminée.</p><button type="button" id="finishBtn" class="ghost" onclick="finishDialog(${p.id})">✅ Terminer la pièce…</button>`;
+    body+=frise?barsHtml(p):`<h3>Évolution du séchage</h3><div class="chart-wrap"><canvas id="chart" role="img"></canvas></div><div id="chartLegend" class="target-legend"></div>`+historyHtml(p);
+    if(!done)body+=`<h3>Fin du séchage</h3><p class="hint" style="margin-top:0">L’objectif de perte est indicatif : c’est toi qui décides quand la pièce est terminée.</p><button type="button" id="finishBtn" class="ghost" onclick="finishDialog(${p.id})">Terminer la pièce…</button>`;
     body+=photoHtml(p);
-    if(done)body+=`<button type="button" class="secondary" onclick="reopenPiece(${p.id})">↩️ Réouvrir la pièce</button>`;
+    if(done)body+=`<button type="button" class="secondary" onclick="reopenPiece(${p.id})">Réouvrir la pièce</button>`;
   }
   const details=`<dl class="detail-list"><dt>Type</dt><dd>${esc(p.type)}</dd><dt>Mise en sel</dt><dd>${formatDate(p.date)}</dd><dt>Sortie prévue</dt><dd>${formatDate(p.deadline)}</dd><dt>Méthode</dt><dd>${esc(p.method||'—')}</dd><dt>Épaisseur</dt><dd>${p.saltThickness?esc(p.saltThickness)+' cm':'—'}</dd><dt>Recette</dt><dd>${esc(recipe?.name||'Libre')}</dd><dt>Assaisonnement</dt><dd>${esc(p.season||'—')}</dd><dt>Protocole</dt><dd>${esc(p.saltProtocol||'—').replace(/\n/g,'<br>')}</dd><dt>Pesées</dt><dd>tous les ${p.weighIntervalDays} j</dd><dt>Notes</dt><dd>${esc(p.notes||'—').replace(/\n/g,'<br>')}</dd></dl>`;
   $('detail').innerHTML=`<div class="card">
   <div class="sheet-head"><button type="button" class="back" onclick="showTab(lastListTab)">‹ Retour</button><h2 class="sh-title">${esc(p.name)}</h2>${stagePill(p)}</div>
   ${body}
-  <details class="fold" id="detailsFold"><summary>📋 Détails, modifier, dupliquer</summary>${details}
-    <div class="actions"><button type="button" class="secondary" onclick="showEditForm(${p.id})">✏️ Modifier la fiche</button>${stage!=='done'?`<button type="button" class="secondary" onclick="duplicatePiece(${p.id})">📄 Dupliquer</button>`:''}</div>
+  <details class="fold" id="detailsFold"><summary>Détails, modifier, dupliquer</summary>${details}
+    <div class="actions"><button type="button" class="secondary" onclick="showEditForm(${p.id})">Modifier la fiche</button>${stage!=='done'?`<button type="button" class="secondary" onclick="duplicatePiece(${p.id})">Dupliquer</button>`:''}</div>
     <div id="editPanel" class="edit-panel hidden"></div>
   </details></div>`;
   showTab('detail');currentPieceId=p.id;
-  if(p.dryingStarted)drawChart(p);
+  if(p.dryingStarted&&$('chart'))drawChart(p);
   if(opts.focus){
     const el=$('ww')||$('exitWeight')||(i.state==='target'?$('finishBtn'):null);
     if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true});}
@@ -704,7 +802,7 @@ function openPiece(id,opts={}){
 }
 function showEditForm(id){
   const p=findPiece(id),panel=$('editPanel');if(!p||!panel)return;
-  panel.innerHTML=`<h3 style="margin-top:4px">✏️ Modifier la fiche</h3><p class="hint">L’historique des pesées et la photo sont conservés. Pour corriger une pesée, touche-la dans l’historique.</p>
+  panel.innerHTML=`<h3 style="margin-top:4px">Modifier la fiche</h3><p class="hint">L’historique des pesées et la photo sont conservés. Pour corriger une pesée, touche-la dans l’historique.</p>
     <div class="row"><div><label for="editName">Nom de la pièce</label><input id="editName" value="${esc(p.name)}"></div><div><label for="editType">Type</label><select id="editType">${typeOptions(p.type)}</select></div></div>
     <div class="row"><div><label for="editInitialWeight">Poids initial (g)</label><input id="editInitialWeight" type="text" inputmode="decimal" value="${p.weight||''}"></div><div><label for="editStartDate">Date de mise en sel</label><input id="editStartDate" type="date" value="${p.date||''}"></div></div>
     <div class="row"><div><label for="editMethod">Méthode</label><select id="editMethod">${methodOptions(p.method)}</select></div><div><label for="editSaltThickness">Épaisseur max (cm)</label><input id="editSaltThickness" type="text" inputmode="decimal" value="${p.saltThickness||''}"></div></div>
@@ -715,14 +813,15 @@ function showEditForm(id){
     <label for="editRecipe">Recette</label><select id="editRecipe">${recipeOptions(p.recipeId,'— assaisonnement libre —')}</select>
     <label for="editSeason">Assaisonnement / finition</label><textarea id="editSeason" rows="2">${esc(p.season||'')}</textarea>
     <label for="editNotes">Notes</label><textarea id="editNotes" rows="3">${esc(p.notes||'')}</textarea>
-    <div class="actions"><button type="button" onclick="updatePieceDetails(${p.id})">💾 Enregistrer les modifications</button><button type="button" class="secondary" onclick="openPiece(${p.id})">Annuler</button></div>
-    <div class="danger-zone"><h4>Zone sensible</h4><p class="hint" style="margin-top:0">Supprimer efface la pièce et ses ${p.weighings.length} pesée(s) sur tous tes appareils synchronisés. Pour la garder dans l’historique, termine-la plutôt.</p><button type="button" class="danger-btn" onclick="deletePiece(${p.id})">🗑️ Supprimer la pièce</button></div>`;
+    <div class="actions"><button type="button" onclick="updatePieceDetails(${p.id})">Enregistrer les modifications</button><button type="button" class="secondary" onclick="openPiece(${p.id})">Annuler</button></div>
+    <div class="danger-zone"><h4>Zone sensible</h4><p class="hint" style="margin-top:0">Supprimer efface la pièce et ses ${p.weighings.length} pesée(s) sur tous tes appareils synchronisés. Pour la garder dans l’historique, termine-la plutôt.</p><button type="button" class="danger-btn" onclick="deletePiece(${p.id})">Supprimer la pièce</button></div>`;
   panel.classList.remove('hidden');panel.scrollIntoView({block:'start'});$('editName').focus({preventScroll:true});
 }
 
 /* ---------- Graphique (net sur téléphone, redessiné au redimensionnement) ---------- */
 function drawChart(p){
   const c=$('chart');if(!c)return;
+  const css=getComputedStyle(document.documentElement),tok=n=>css.getPropertyValue(n).trim();
   const rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
   const W=Math.max(220,rect.width),H=Math.max(160,rect.height);
   c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
@@ -733,29 +832,29 @@ function drawChart(p){
   const lower=Math.max(5,Math.floor((base-15)/5)*5),upper=Math.min(85,Math.floor((base+5)/5)*5);
   const targets=[];for(let t=lower;t<=upper;t+=5)targets.push(t);if(goal&&!targets.includes(goal))targets.push(goal);targets.sort((x,y)=>x-y);
   const values=a.map(x=>Number(x.weight)).concat(p0?targets.map(t=>p0*(1-t/100)):[]).filter(Number.isFinite);
-  ctx.font='12px system-ui,-apple-system,sans-serif';ctx.fillStyle='#6f6760';
+  ctx.font='12px Archivo,system-ui,sans-serif';ctx.fillStyle=tok('--muted');
   if(!values.length){ctx.fillText('Aucune pesée de séchage.',padL,H/2);return;}
   let min=Math.min(...values),max=Math.max(...values);if(min===max){min-=5;max+=5;}const range=max-min;min-=range*.06;max+=range*.06;
   const xAt=i=>a.length<2?(padL+W-padR)/2:padL+i*(W-padL-padR)/(a.length-1);
   const yAt=v=>H-padB-(v-min)/(max-min)*(H-padT-padB);
-  ctx.strokeStyle='#ece5de';ctx.lineWidth=1;
+  ctx.strokeStyle=tok('--grid');ctx.lineWidth=1;
   for(let k=0;k<=3;k++){const val=min+(max-min)*k/3,y=yAt(val);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillText(Math.round(val).toLocaleString('fr-FR')+' g',6,y+4);}
   if(p0)targets.forEach(t=>{
     const y=yAt(p0*(1-t/100)),isGoal=t===goal;
-    ctx.beginPath();ctx.setLineDash(isGoal?[7,4]:[3,5]);ctx.strokeStyle=isGoal?'#9b4b2e':'#d8cbbf';ctx.lineWidth=isGoal?2.5:1;ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.setLineDash([]);
-    if(isGoal){ctx.fillStyle='#9b4b2e';ctx.font='600 12px system-ui,-apple-system,sans-serif';const lbl=`objectif ${t} %`;ctx.fillText(lbl,W-padR-ctx.measureText(lbl).width,y-6);ctx.font='12px system-ui,-apple-system,sans-serif';}
+    ctx.beginPath();ctx.setLineDash(isGoal?[7,4]:[3,5]);ctx.strokeStyle=isGoal?tok('--curve-target'):tok('--field-stroke');ctx.lineWidth=isGoal?2.5:1;ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.setLineDash([]);
+    if(isGoal){ctx.fillStyle=tok('--curve-target');ctx.font='600 12px Archivo,system-ui,sans-serif';const lbl=`objectif ${t} %`;ctx.fillText(lbl,W-padR-ctx.measureText(lbl).width,y-6);ctx.font='12px Archivo,system-ui,sans-serif';}
   });
   if(a.length){
-    ctx.beginPath();ctx.strokeStyle='#2f6f58';ctx.lineWidth=3;ctx.lineJoin='round';
+    ctx.beginPath();ctx.strokeStyle=tok('--curve');ctx.lineWidth=3;ctx.lineJoin='round';
     a.forEach((pt,k)=>{const x=xAt(k),y=yAt(Number(pt.weight));k?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
-    a.forEach((pt,k)=>{ctx.beginPath();ctx.fillStyle='#2f6f58';ctx.arc(xAt(k),yAt(Number(pt.weight)),4,0,Math.PI*2);ctx.fill();});
-    ctx.fillStyle='#6f6760';ctx.fillText(shortDate(a[0].date),padL,H-8);
+    a.forEach((pt,k)=>{ctx.beginPath();ctx.fillStyle=tok('--curve');ctx.arc(xAt(k),yAt(Number(pt.weight)),4,0,Math.PI*2);ctx.fill();});
+    ctx.fillStyle=tok('--muted');ctx.fillText(shortDate(a[0].date),padL,H-8);
     if(a.length>1){const last=shortDate(a.at(-1).date);ctx.fillText(last,W-padR-ctx.measureText(last).width,H-8);}
   }
   const i=pieceInfo(p);
   c.setAttribute('aria-label',`Courbe de séchage : ${a.length} pesée(s) depuis P0. Perte actuelle ${fmtPct(i.loss)}${goal?' sur un objectif de '+goal+' %':''}.`);
   const legend=$('chartLegend');
-  if(legend)legend.innerHTML=`<span class="target-chip">🟢 Poids mesurés</span>`+(p0?targets.map(t=>`<span class="target-chip" style="${t===goal?'border-color:#9b4b2e;font-weight:700':''}">${t===goal?'🎯 Objectif ':'Cible '}${t} % : ${fmtW((p0*(1-t/100)).toFixed(1))}</span>`).join(''):'');
+  if(legend)legend.innerHTML=`<span class="target-chip">Poids mesurés</span>`+(p0?targets.map(t=>`<span class="target-chip" style="${t===goal?'border-color:var(--curve-target);font-weight:700':''}">${t===goal?'Objectif ':'Cible '}${t} % : ${fmtW((p0*(1-t/100)).toFixed(1))}</span>`).join(''):'');
 }
 let resizeTimer=null;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{const p=currentPieceId&&findPiece(currentPieceId);if(p&&p.dryingStarted&&!$('detail').classList.contains('hidden'))drawChart(p);},150);});
@@ -780,7 +879,7 @@ async function weigh(id){
   if(warn&&!(await askConfirm({title:'Vérifie le poids',text:warn+' Enregistrer quand même ?',ok:'Enregistrer quand même',cancel:'Corriger'}))){$('ww')&&$('ww').focus();return;}
   p.weighings.push({date,weight:w});normalizePiece(p);
   p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays);
-  save('✅ Pesée enregistrée : '+fmtW(w));openPiece(id);
+  save('Pesée enregistrée : '+fmtW(w));openPiece(id);
 }
 async function editWeighing(id,idx){
   const p=findPiece(id);if(!p)return;const x=p.weighings[idx];if(!x)return;
@@ -788,8 +887,8 @@ async function editWeighing(id,idx){
   const r=await openDialog(`<h2 id="dlgTitle">${STAGE_LABEL[st]}</h2>
     <div class="row"><div><label for="ewDate">Date</label><input id="ewDate" type="date" value="${x.date}" max="${today()}"></div><div><label for="ewWeight">Poids (g)</label><input id="ewWeight" type="text" inputmode="decimal" value="${x.weight}"></div></div>
     ${st==='p0'?'<p class="hint">C’est P0 : le modifier recalcule tous les pourcentages de perte.</p>':st==='salt'?'<p class="hint">C’est le poids initial de la pièce.</p>':''}
-    <div class="actions"><button type="submit" value="save">💾 Enregistrer</button><button type="button" class="secondary" data-cancel>Annuler</button></div>
-    ${locked?'<p class="hint">Cette pesée sert de base au calcul : elle se corrige mais ne se supprime pas.</p>':'<button type="submit" value="delete" class="danger-btn" formnovalidate>🗑️ Supprimer cette pesée</button>'}`,
+    <div class="actions"><button type="submit" value="save">Enregistrer</button><button type="button" class="secondary" data-cancel>Annuler</button></div>
+    ${locked?'<p class="hint">Cette pesée sert de base au calcul : elle se corrige mais ne se supprime pas.</p>':'<button type="submit" value="delete" class="danger-btn" formnovalidate>Supprimer cette pesée</button>'}`,
     {onSubmit:(f,sub)=>{
       if(sub&&sub.value==='delete')return 'delete';
       const d=$('ewDate').value,w=num($('ewWeight').value);
@@ -803,14 +902,14 @@ async function editWeighing(id,idx){
     const removed=p.weighings.splice(idx,1)[0];
     if(!p.completed&&p.dryingStarted)p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays);
     save();openPiece(id);
-    showToast(`🗑️ Pesée du ${formatDate(removed.date)} supprimée`,{action:'Annuler',onAction:()=>{p.weighings.push(removed);normalizePiece(p);if(!p.completed&&p.dryingStarted)p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays);save('↩️ Pesée restaurée');if(currentPieceId===p.id)openPiece(id);}});
+    showToast(`Pesée du ${formatDate(removed.date)} supprimée`,{action:'Annuler',onAction:()=>{p.weighings.push(removed);normalizePiece(p);if(!p.completed&&p.dryingStarted)p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays);save('Pesée restaurée');if(currentPieceId===p.id)openPiece(id);}});
     return;
   }
   if(st==='p0'){p.dryingStartWeight=r.w;p.dryingStartDate=r.d;}
   if(st==='salt'){p.weight=r.w;p.date=r.d;}
   x.date=r.d;x.weight=r.w;x.editedAt=today();normalizePiece(p);
   if(!p.completed&&p.dryingStarted)p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays);
-  save('✅ Pesée corrigée');openPiece(id);
+  save('Pesée corrigée');openPiece(id);
 }
 async function startDrying(id){
   const p=findPiece(id);if(!p)return;clearErrors($('detail'));
@@ -827,20 +926,20 @@ async function startDrying(id){
   p.weighings.push({date,weight:w});
   p.dryingStartWeight=w;p.dryingStartDate=date;p.dryingStarted=true;normalizePiece(p);
   p.nextWeighingDate=first||addDays(date,p.weighIntervalDays);
-  save('✅ Sortie de salaison enregistrée · P0 = '+fmtW(w));openPiece(id);
+  save('Sortie de salaison enregistrée · P0 = '+fmtW(w));openPiece(id);
 }
 
 /* ---------- Fin de pièce : résultat et verdict ---------- */
 async function finishDialog(id,editOnly){
   const p=findPiece(id);if(!p)return;const i=pieceInfo(p);
   const rating=[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" ${Number(p.rating)===n?'checked':''}><span aria-label="${n} sur 5">${n} ★</span></label>`).join('');
-  const r=await openDialog(`<h2 id="dlgTitle">${editOnly?'📝 Résultat de la pièce':'✅ Terminer « '+esc(p.name)+' »'}</h2>
+  const r=await openDialog(`<h2 id="dlgTitle">${editOnly?'Résultat de la pièce':'Terminer « '+esc(p.name)+' »'}</h2>
     ${editOnly?'':`<div class="row"><div><label for="fwWeight">Poids final (g)</label><input id="fwWeight" type="text" inputmode="decimal" value="${i.w}"></div><div><label for="fwDate">Date de fin</label><input id="fwDate" type="date" value="${today()}" min="${p.dryingStartDate||''}" max="${today()}"></div></div><p class="hint">Objectif ${p.dryTarget?p.dryTarget+' %':'non défini'} · perte actuelle ${fmtPct(i.loss)}.</p>`}
     <label>Ta note</label><div class="rating" role="radiogroup" aria-label="Note sur 5">${rating}</div>
     <label for="fwVerdict">Ton avis pour la prochaine fois</label><textarea id="fwVerdict" rows="3" placeholder="Goût, texture, sel, ce que tu changerais…">${esc(p.verdict||'')}</textarea>
     <label class="check"><input type="checkbox" id="fwRedo" ${p.redo?'checked':''}>Je la referais telle quelle</label>
     ${editOnly?'':`<label class="check"><input type="checkbox" id="fwRecipe">Garder ses réglages comme recette</label>`}
-    <div class="actions"><button type="submit">${editOnly?'💾 Enregistrer':'✅ Terminer la pièce'}</button><button type="button" class="secondary" data-cancel>Annuler</button></div>`,
+    <div class="actions"><button type="submit">${editOnly?'Enregistrer':'Terminer la pièce'}</button><button type="button" class="secondary" data-cancel>Annuler</button></div>`,
     {onSubmit:f=>{
       const out={rating:Number((f.querySelector('input[name=rating]:checked')||{}).value)||null,verdict:$('fwVerdict').value.trim(),redo:$('fwRedo').checked};
       if(!editOnly){
@@ -862,7 +961,7 @@ async function finishDialog(id,editOnly){
     p.completed=true;p.completedDate=r.d;p.nextWeighingDate=null;
     if(r.keep)recipes.unshift(recipeFromPiece(p));
   }
-  save(editOnly?'✅ Résultat enregistré':r.keep?'✅ Pièce terminée · recette enregistrée':'✅ Pièce terminée');openPiece(id);
+  save(editOnly?'Résultat enregistré':r.keep?'Pièce terminée · recette enregistrée':'Pièce terminée');openPiece(id);
 }
 function recipeFromPiece(p){
   const base=recipes.find(x=>String(x.id)===String(p.recipeId));
@@ -876,7 +975,7 @@ function reopenPiece(id){
   const p=findPiece(id);if(!p)return;
   p.completed=false;p.completedDate=null;
   p.nextWeighingDate=addDays(lastW(p).date,p.weighIntervalDays||7);
-  save('↩️ Pièce réouverte');openPiece(id);
+  save('Pièce réouverte');openPiece(id);
 }
 
 /* ---------- Dupliquer / refaire ---------- */
@@ -892,7 +991,7 @@ function duplicatePiece(id){
   $('dryTarget').value=p.dryTarget||'';$('weighInterval').value=p.weighIntervalDays||7;
   $('protoFold').open=true;saveDraft();
   showTab('new');
-  showToast(`📄 Réglages repris de « ${p.name} » : indique le poids.`);
+  showToast(`Réglages repris de « ${p.name} » : indique le poids.`);
   $('weight').focus();
 }
 
@@ -934,7 +1033,7 @@ function updatePieceDetails(id){
   p.weighIntervalDays=Math.round(wi);
   if(p.dryingStarted&&!p.completed)p.nextWeighingDate=$('editNextWeigh')?.value||addDays(lastW(p).date,p.weighIntervalDays);
   normalizePiece(p);
-  save('✅ Fiche modifiée');openPiece(id);
+  save('Fiche modifiée');openPiece(id);
 }
 const pendingDeletes=new Map();
 function finalizeDelete(kind,id){
@@ -946,12 +1045,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',flushDeletes);
 async function deletePiece(id){
   const p=findPiece(id);if(!p)return;
-  const ok=await askConfirm({title:`Supprimer « ${p.name} » ?`,text:`La pièce et ses ${p.weighings.length} pesée(s) seront supprimées, aussi sur tes autres appareils synchronisés. Tu auras 10 secondes pour annuler.`,ok:'🗑️ Supprimer',danger:true});
+  const ok=await askConfirm({title:`Supprimer « ${p.name} » ?`,text:`La pièce et ses ${p.weighings.length} pesée(s) seront supprimées, aussi sur tes autres appareils synchronisés. Tu auras 10 secondes pour annuler.`,ok:'Supprimer',danger:true});
   if(!ok)return;
   const idx=pieces.indexOf(p);pieces.splice(idx,1);pendingDeletes.set('piece:'+p.id,true);
   save();showTab(lastListTab);
-  showToast(`🗑️ « ${p.name} » supprimée`,{action:'Annuler',
-    onAction:()=>{pendingDeletes.delete('piece:'+p.id);pieces.splice(Math.min(idx,pieces.length),0,p);save('↩️ Pièce restaurée');},
+  showToast(`« ${p.name} » supprimée`,{action:'Annuler',
+    onAction:()=>{pendingDeletes.delete('piece:'+p.id);pieces.splice(Math.min(idx,pieces.length),0,p);save('Pièce restaurée');},
     onExpire:()=>finalizeDelete('piece',p.id)});
 }
 
@@ -959,7 +1058,7 @@ async function deletePiece(id){
 function chooseFinalPhoto(id){const input=$('finalPhotoInput');if(input){input.dataset.pieceId=id;input.click();}}
 function saveFinalPhoto(event,id){
   const file=event.target.files?.[0];if(!file)return;
-  if(!file.type.startsWith('image/')){showToast('⚠️ Choisis une image.');return;}
+  if(!file.type.startsWith('image/')){showToast('Choisis une image.');return;}
   const reader=new FileReader();
   reader.onload=()=>{
     const img=new Image();
@@ -969,9 +1068,9 @@ function saveFinalPhoto(event,id){
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
       const p=findPiece(id);if(!p)return;
       p.finalPhoto=c.toDataURL('image/jpeg',.78);
-      save('📸 Photo enregistrée');openPiece(id);
+      save('Photo enregistrée');openPiece(id);
     };
-    img.onerror=()=>showToast('⚠️ Impossible de lire cette photo.');
+    img.onerror=()=>showToast('Impossible de lire cette photo.');
     img.src=reader.result;
   };
   reader.readAsDataURL(file);event.target.value='';
@@ -980,7 +1079,7 @@ async function removeFinalPhoto(id){
   const p=findPiece(id);if(!p)return;
   if(await askConfirm({title:'Retirer la photo ?',text:'La photo finale de cette pièce sera retirée.',ok:'Retirer',danger:true})){
     const old=p.finalPhoto;p.finalPhoto=null;save();openPiece(id);
-    showToast('🗑️ Photo retirée',{action:'Annuler',onAction:()=>{p.finalPhoto=old;save('↩️ Photo restaurée');if(currentPieceId===p.id)openPiece(id);}});
+    showToast('Photo retirée',{action:'Annuler',onAction:()=>{p.finalPhoto=old;save('Photo restaurée');if(currentPieceId===p.id)openPiece(id);}});
   }
 }
 </script>
@@ -1030,7 +1129,7 @@ function applyRecipeToForm(){
   if(r.dryTarget)$('dryTarget').value=r.dryTarget;
   if(r.weighInterval)$('weighInterval').value=r.weighInterval;
   if(r.method||r.protocol||r.dryTarget||r.weighInterval)$('protoFold').open=true;
-  saveDraft();showToast(`🧂 Recette « ${r.name} » appliquée`);
+  saveDraft();showToast(`Recette « ${r.name} » appliquée`);
 }
 function addPiece(){
   clearErrors($('new'));
@@ -1057,7 +1156,7 @@ function addPiece(){
     weighings:[{date:startDate,weight:w}],notificationLog:{},dryingStarted:false,completed:false
   });
   pieces.unshift(p);clearNewForm(true);
-  lastListTab='dash';save('✅ Pièce enregistrée');openPiece(p.id);
+  lastListTab='dash';save('Pièce enregistrée');openPiece(p.id);
 }
 
 /* ---------- Recettes ---------- */
@@ -1071,7 +1170,7 @@ function addRecipe(){
   if(wi!==null&&!(wi>=1))return fieldError('rinterval','Indique un nombre de jours, au moins 1.');
   recipes.unshift({id:Date.now(),name:n,type:$('rtype').value,ingredients:$('ring').value,notes:$('rnotes').value,method:$('rmethod').value,protocol:$('rprotocol').value.trim(),duration:dur,dryTarget:dry,weighInterval:wi});
   ['rname','ring','rnotes','rprotocol','rduration','rdry','rinterval'].forEach(x=>$(x).value='');$('rmethod').selectedIndex=0;$('recipeFold').open=false;
-  save('✅ Recette enregistrée');
+  save('Recette enregistrée');
 }
 function renderRecipes(){
   const el=$('recipeList');if(!el)return;
@@ -1084,18 +1183,18 @@ function renderRecipes(){
     ${r.protocol?`<p class="small" style="margin:8px 0"><b>Protocole :</b> ${esc(r.protocol).replace(/\n/g,'<br>')}</p>`:''}
     ${r.notes?`<p class="small muted" style="margin:8px 0">${esc(r.notes)}</p>`:''}
     ${used?`<div class="small muted">Utilisée par ${used} pièce${used>1?'s':''}</div>`:''}
-    <div class="actions"><button type="button" onclick="newPieceFromRecipe(${r.id})">➕ Nouvelle pièce avec cette recette</button><button type="button" class="secondary" onclick="deleteRecipe(${r.id})">🗑️ Supprimer</button></div></div>`;
+    <div class="actions"><button type="button" onclick="newPieceFromRecipe(${r.id})">Nouvelle pièce avec cette recette</button><button type="button" class="secondary" onclick="deleteRecipe(${r.id})">Supprimer</button></div></div>`;
   }).join(''):'<p class="muted">Aucune recette pour l’instant. Termine une pièce en cochant « Garder ses réglages comme recette », ou ajoute-en une ci-dessous.</p>';
 }
 function newPieceFromRecipe(rid){showTab('new');$('recipe').value=String(rid);applyRecipeToForm();$('weight').focus();}
 async function deleteRecipe(id){
   const r=recipes.find(x=>String(x.id)===String(id));if(!r)return;
   const used=pieces.some(p=>String(p.recipeId)===String(id));
-  const ok=await askConfirm({title:`Supprimer « ${r.name} » ?`,text:used?'Cette recette est liée à une ou plusieurs pièces : elles l’afficheront comme « Libre ». Tu auras 10 secondes pour annuler.':'Tu auras 10 secondes pour annuler.',ok:'🗑️ Supprimer',danger:true});
+  const ok=await askConfirm({title:`Supprimer « ${r.name} » ?`,text:used?'Cette recette est liée à une ou plusieurs pièces : elles l’afficheront comme « Libre ». Tu auras 10 secondes pour annuler.':'Tu auras 10 secondes pour annuler.',ok:'Supprimer',danger:true});
   if(!ok)return;
   const idx=recipes.indexOf(r);recipes.splice(idx,1);pendingDeletes.set('recipe:'+r.id,true);save();
-  showToast(`🗑️ Recette « ${r.name} » supprimée`,{action:'Annuler',
-    onAction:()=>{pendingDeletes.delete('recipe:'+r.id);recipes.splice(Math.min(idx,recipes.length),0,r);save('↩️ Recette restaurée');},
+  showToast(`Recette « ${r.name} » supprimée`,{action:'Annuler',
+    onAction:()=>{pendingDeletes.delete('recipe:'+r.id);recipes.splice(Math.min(idx,recipes.length),0,r);save('Recette restaurée');},
     onExpire:()=>finalizeDelete('recipe',r.id)});
 }
 function populateRecipes(){
@@ -1105,14 +1204,14 @@ function populateRecipes(){
 
 /* ---------- Export / import ---------- */
 function exportData(){
-  const data={pieces,recipes,version:'6.12',exportedAt:new Date().toISOString()};
+  const data={pieces,recipes,version:'7.0',exportedAt:new Date().toISOString()};
   const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`charcut-tracker-${today()}.json`;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   try{localStorage.setItem('charcutLastExport',today());}catch(e){}
   renderDataStatus();
-  showToast(`📤 Export : ${pieces.length} pièce${pieces.length>1?'s':''}, ${recipes.length} recette${recipes.length>1?'s':''}`);
+  showToast(`Export : ${pieces.length} pièce${pieces.length>1?'s':''}, ${recipes.length} recette${recipes.length>1?'s':''}`);
 }
 function importData(e){
   const f=e.target.files[0];if(!f)return;
@@ -1121,17 +1220,17 @@ function importData(e){
     e.target.value='';
     let d;
     try{d=JSON.parse(reader.result);if(!Array.isArray(d.pieces)||!Array.isArray(d.recipes))throw new Error('structure');}
-    catch(err){showToast('⚠️ Fichier non reconnu : choisis un export Charcut’ Tracker (.json).');return;}
+    catch(err){showToast('Fichier non reconnu : choisis un export Charcut’ Tracker (.json).');return;}
     const lp=new Set(pieces.map(p=>String(p.id))),lr=new Set(recipes.map(r=>String(r.id)));
     const newP=d.pieces.filter(p=>!lp.has(String(p.id))).length,sameP=d.pieces.length-newP;
     const newR=d.recipes.filter(r=>!lr.has(String(r.id))).length,sameR=d.recipes.length-newR;
     const when=d.exportedAt?new Date(d.exportedAt).toLocaleString('fr-FR'):'date inconnue';
-    const mode=await openDialog(`<h2 id="dlgTitle">📥 Importer ce fichier ?</h2>
+    const mode=await openDialog(`<h2 id="dlgTitle">Importer ce fichier ?</h2>
       <p>Export du <b>${esc(when)}</b> : ${d.pieces.length} pièce(s), ${d.recipes.length} recette(s).<br>Sur cet appareil : ${pieces.length} pièce(s), ${recipes.length} recette(s).</p>
       <ul><li>${newP} nouvelle(s) pièce(s) et ${newR} nouvelle(s) recette(s) seront ajoutées.</li><li>${sameP} pièce(s) et ${sameR} recette(s) existent déjà ici.</li></ul>
       ${sameP||sameR?`<label class="check"><input type="radio" name="mode" value="keep" checked>Garder mes versions actuelles (recommandé)</label><label class="check"><input type="radio" name="mode" value="file">Remplacer par les versions du fichier</label>`:''}
       <p class="hint">Rien n’est supprimé. Tu pourras annuler pendant 10 secondes.</p>
-      <div class="actions"><button type="submit">📥 Importer</button><button type="button" class="secondary" data-cancel>Annuler</button></div>`,
+      <div class="actions"><button type="submit">Importer</button><button type="button" class="secondary" data-cancel>Annuler</button></div>`,
       {onSubmit:fm=>(fm.querySelector('input[name=mode]:checked')||{value:'keep'}).value});
     if(!mode)return;
     const snapshot=structuredClone({pieces,recipes});
@@ -1139,12 +1238,13 @@ function importData(e){
     merge(pieces,d.pieces,normalizePiece);merge(recipes,d.recipes,x=>x);
     pieces.sort((a,b)=>Number(b.id)-Number(a.id));
     save();showTab('dash');
-    showToast(`📥 Import : ${newP} pièce(s) ajoutée(s)${mode==='file'&&sameP?', '+sameP+' remplacée(s)':''}`,{action:'Annuler',onAction:()=>{pieces=snapshot.pieces.map(normalizePiece);recipes=snapshot.recipes;save('↩️ Import annulé');}});
+    showToast(`Import : ${newP} pièce(s) ajoutée(s)${mode==='file'&&sameP?', '+sameP+' remplacée(s)':''}`,{action:'Annuler',onAction:()=>{pieces=snapshot.pieces.map(normalizePiece);recipes=snapshot.recipes;save('Import annulé');}});
   };
   reader.readAsText(f);
 }
 
 /* ---------- Démarrage ---------- */
+applyStyle(currentStyle());
 $('date').value=today();
 $('new').addEventListener('input',saveDraft);$('new').addEventListener('change',saveDraft);
 $('date').addEventListener('input',()=>{if($('duration').value)syncDurationDeadline('duration');});
